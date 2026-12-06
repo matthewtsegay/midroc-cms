@@ -1,0 +1,10 @@
+flowchart TD
+  Layout["Root layout\nVERIFIED; wires navbar and footer"] --> Header["Navbar component\nVERIFIED; wired"]
+  Layout --> PageSlot["Route content\nApp Router VERIFIED"]
+  Layout --> Footer["Footer component\nVERIFIED; wired"]
+  PageSlot --> Home["Homepage\nVERIFIED placeholder; PROPOSED consumes /home and /navigation/main"]
+  PageSlot --> CMSPage["CMS detail\nPROPOSED consumes /pages/{slug}"]
+  PageSlot --> Company["Company detail\nPROPOSED consumes /sister-companies/{slug}"]
+  Home --> ServerReads["Server data reads\nPROPOSED"]
+  Header --> LocalUI["Menu open/close\nuseState local UI state"]
+  Form["Contact form\nDEFERRED"] -.-> Action["Action result/pending\nuseActionState"]

@@ -1,0 +1,11 @@
+flowchart LR
+    Visitor["Public visitor"] --> Next["Next.js frontend"]
+    Editor["CMS editor"] --> Admin["Django Admin"]
+    Monitor["Monitoring probe"] --> Health["GET /api/health/"]
+    Next --> API["Django / DRF public API"]
+    Monitor --> Health
+    Health --> API
+    Admin --> DB[("PostgreSQL")]
+    API --> DB
+    API --> Media[("Media storage")]
+    API --> Video["External video URL reference"]

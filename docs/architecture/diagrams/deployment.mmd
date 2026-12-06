@@ -1,0 +1,11 @@
+flowchart TB
+    Client["Public client"] --> TLS["TLS termination / reverse proxy"]
+    TLS --> ASGI["ASGI server"]
+    ASGI --> Django["Django / DRF application"]
+    Django --> DB[("PostgreSQL")]
+    Django --> Media[("Persistent media volume")]
+    Django --> Static[("Collected static files")]
+    Admin["CMS editor"] --> AdminTLS["HTTPS Admin"]
+    AdminTLS --> Django
+    Monitor["Monitoring"] --> TLS
+    Secrets["Secret store"] --> Django

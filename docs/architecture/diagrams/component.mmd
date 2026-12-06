@@ -1,0 +1,37 @@
+flowchart TB
+    Root["config/urls.py"] --> Health["apps.core.urls: /api/health/"]
+    Root --> ApiUrls["apps/api/urls.py: /api/v1/"]
+
+    ApiUrls --> Home["apps.api.views.home"]
+    ApiUrls --> CoreApi["apps.core.api"]
+    ApiUrls --> PagesApi["apps.pages.api"]
+    ApiUrls --> CompanyApi["apps.company.api"]
+    ApiUrls --> ProjectsApi["apps.projects.api"]
+    ApiUrls --> NewsApi["apps.news.api"]
+    ApiUrls --> CareersApi["apps.careers.api"]
+    ApiUrls --> ContactApi["apps.contact.api"]
+
+    Shared["apps/api shared: pagination, filters, permissions, throttling"] --> CoreApi
+    Shared --> PagesApi
+    Shared --> CompanyApi
+    Shared --> ProjectsApi
+    Shared --> NewsApi
+    Shared --> CareersApi
+    Shared --> ContactApi
+    Shared --> Home
+
+    Home --> CoreApi
+    Home --> PagesApi
+    Home --> CompanyApi
+    Home --> ProjectsApi
+    Home --> NewsApi
+    Home --> CareersApi
+
+    CoreApi --> Models["Domain models / querysets"]
+    PagesApi --> Models
+    CompanyApi --> Models
+    ProjectsApi --> Models
+    NewsApi --> Models
+    CareersApi --> Models
+    ContactApi --> Models
+    Models --> DB[("PostgreSQL")]

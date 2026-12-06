@@ -1,0 +1,8 @@
+flowchart LR
+  Visitor["Public visitor"] --> Next["Next.js App Router\nVERIFIED starter; PROPOSED public site"]
+  Next -->|"public JSON reads"| Django["Django REST API\nVERIFIED /api/v1 and /api/health"]
+  Editor["CMS editor"] -->|"publish in admin"| Django
+  Django --> DB[("PostgreSQL\nVERIFIED backend system of record")]
+  Django -.->|"publish webhook: FUTURE, not present"| Next
+  Local["Local UI state: useState\nPROPOSED"] -.-> Next
+  Action["Action result/pending: useActionState\nPROPOSED"] -.-> Next

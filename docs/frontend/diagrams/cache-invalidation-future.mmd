@@ -1,0 +1,8 @@
+flowchart LR
+  CMS["Editor publishes in Django Admin\nVERIFIED"] --> Content["Django content/API\nVERIFIED"]
+  Content --> Next["Next.js public route\nimplementation PROPOSED"]
+  Config["cacheComponents: true\nVERIFIED configured"] --> Policy["Per-route cache policy\nPROPOSED, not yet designed"]
+  Content -.-> Hook["Publishing webhook\nFUTURE; none confirmed"]
+  Hook -.-> Revalidate["Authenticated path/tag invalidation\nFUTURE integration"]
+  Revalidate -.-> Next
+  NoHook["No delivery, signature, retry, or invalidation verified"] --- Hook

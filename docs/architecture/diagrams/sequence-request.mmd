@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant C as Next.js client
+    participant U as URL config
+    participant V as Public view
+    participant Q as Domain queryset
+    participant S as Serializer
+    participant D as PostgreSQL
+
+    C->>U: GET /api/v1/resource?params
+    U->>V: Resolve namespaced domain route
+    V->>V: Check method and public permissions
+    V->>Q: Apply visibility and allowlisted filters
+
+    alt Known parameter invalid
+        Q-->>V: Field validation error
+        V-->>C: 400 JSON field error
+    else Valid request
+        Q->>D: SELECT with ordering, select_related, Prefetch
+        D-->>Q: Rows
+        Q-->>V: Queryset
+        V->>S: Serialize with request context
+        S-->>V: Public JSON fields and absolute media URLs
+        V-->>C: 200 JSON, paginated when applicable
+    end

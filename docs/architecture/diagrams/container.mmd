@@ -1,0 +1,28 @@
+flowchart TB
+    subgraph Browser["Client layer"]
+        Public["Public visitor"]
+        Editor["CMS editor"]
+    end
+
+    subgraph App["Application layer"]
+        Next["Next.js frontend"]
+        Admin["Django Admin"]
+        API["Django / DRF public API"]
+        Core["apps.core.urls health probe"]
+    end
+
+    subgraph Data["Data layer"]
+        DB[("PostgreSQL")]
+        Media[("Media storage")]
+        Static[("Static files")]
+    end
+
+    Public --> Next
+    Editor --> Admin
+    Next --> API
+    Public -.-> Core
+    Admin --> DB
+    Admin --> Media
+    API --> DB
+    API --> Media
+    API --> Static

@@ -1,0 +1,13 @@
+sequenceDiagram
+  autonumber
+  participant Visitor
+  participant Next as Next.js (PROPOSED page rendering)
+  participant Home as Django /api/v1/home/ (VERIFIED)
+  participant Nav as Django /api/v1/navigation/main/ (VERIFIED)
+  Visitor->>Next: GET /
+  Next->>Home: Fetch homepage payload
+  Home-->>Next: snake_case keys; no navigation key
+  Next->>Nav: Fetch navigation separately
+  Nav-->>Next: Nested items and computed href values
+  Note over Next: Data integration is PROPOSED; current page is a placeholder
+  Next-->>Visitor: HTML for future public site

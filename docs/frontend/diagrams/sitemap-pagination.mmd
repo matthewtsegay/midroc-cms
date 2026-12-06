@@ -1,0 +1,12 @@
+flowchart TD
+  Start["Generate sitemap\nPROPOSED; no generator exists"] --> Select["Select public route sources"]
+  Select --> ListAPI["Paginated list endpoint\nVERIFIED envelope"]
+  ListAPI --> Read["Read count, next, previous, results"]
+  Read --> Slugs["Add discovered public slugs"]
+  Slugs --> NextCheck{"next is null?"}
+  NextCheck -->|"no"| Follow["Request next URL"]
+  Follow --> Read
+  NextCheck -->|"yes"| Timestamps["Use only actual suitable API timestamps"]
+  Timestamps --> Missing["No timestamp: omit lastModified\nNever substitute build/current time"]
+  Pages["Pages API has detail only; no page list"] -.->|"cannot enumerate all pages"| Select
+  Timestamps --> Output["Emit canonical public URLs"]

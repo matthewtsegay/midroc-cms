@@ -1,0 +1,8 @@
+flowchart LR
+  Home["/\nPROPOSED homepage"] --> HomeAPI["/api/v1/home/\nVERIFIED"]
+  Home --> NavAPI["/api/v1/navigation/{code}/\nVERIFIED separate endpoint"]
+  Teaser["about_teaser.href = /pages/{slug}\nVERIFIED"] --> Pages["/pages/[slug]\nPROPOSED generic CMS owner"]
+  PageNav["Django PAGE href = /pages/{slug}\nVERIFIED"] --> Pages
+  About["/about\nPROPOSED redirect alias to configured CMS page"] --> Pages
+  Companies["/companies/[slug]\nPROPOSED company detail owner"] --> CompanyAPI["/api/v1/sister-companies/{slug}/\nVERIFIED"]
+  Index["/companies\nPROPOSED index"] --> CompanyList["/api/v1/sister-companies/\nVERIFIED paginated"]

@@ -1,0 +1,40 @@
+erDiagram
+  AUTH_USER ||--o{ CONTENT_PAGE : creates_updates
+  AUTH_USER ||--o{ PROJECT : creates_updates
+  AUTH_USER ||--o{ NEWS_ARTICLE : creates_updates
+  AUTH_USER ||--o{ JOB_OPENING : creates
+  AUTH_USER ||--o{ CONTACT_INQUIRY : assigned_to
+
+  NAVIGATION_MENU ||--o{ NAVIGATION_ITEM : has
+  NAVIGATION_ITEM ||--o{ NAVIGATION_ITEM : parent_of
+  CONTENT_PAGE ||--o{ NAVIGATION_ITEM : linked_by
+
+  CONTENT_PAGE ||--o{ CONTENT_SECTION : has
+  SISTER_COMPANY ||--o{ SISTER_COMPANY_SECTION : has
+
+  PROJECT_CATEGORY ||--o{ PROJECT : categorizes
+  PROJECT ||--o{ PROJECT_IMAGE : has
+
+  NEWS_ARTICLE ||--o{ NEWS_MEDIA : has
+
+  OFFICE_LOCATION ||--o{ CONTACT_CHANNEL : has
+
+  SITE_PROFILE { bigint id PK }
+  HERO_SLIDE { bigint id PK }
+  NAVIGATION_MENU { bigint id PK varchar code UK }
+  NAVIGATION_ITEM { bigint id PK bigint menu_id FK bigint parent_id FK bigint page_id FK }
+  CONTENT_PAGE { bigint id PK varchar slug UK varchar status datetime published_at }
+  CONTENT_SECTION { bigint id PK bigint page_id FK }
+  CORE_VALUE { bigint id PK varchar slug UK }
+  AWARD { bigint id PK }
+  SISTER_COMPANY { bigint id PK varchar slug UK varchar banner_image varchar seo_title text seo_description }
+  SISTER_COMPANY_SECTION { bigint id PK bigint sister_company_id FK varchar heading text body varchar image varchar layout_type int display_order bool is_active }
+  PROJECT_CATEGORY { bigint id PK varchar name UK varchar slug UK }
+  PROJECT { bigint id PK bigint category_id FK varchar slug UK varchar status }
+  PROJECT_IMAGE { bigint id PK bigint project_id FK bool is_cover }
+  NEWS_ARTICLE { bigint id PK varchar slug UK varchar status datetime published_at }
+  NEWS_MEDIA { bigint id PK bigint article_id FK varchar media_type }
+  JOB_OPENING { bigint id PK varchar slug UK varchar status }
+  OFFICE_LOCATION { bigint id PK bool is_primary }
+  CONTACT_CHANNEL { bigint id PK bigint office_id FK }
+  CONTACT_INQUIRY { bigint id PK bigint assigned_to_id FK }

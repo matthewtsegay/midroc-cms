@@ -1,0 +1,98 @@
+flowchart TD
+  subgraph Root["URL resolution"]
+    R1["Request /api/health/"] --> R2["config.urls /api/ include"]
+    R2 --> R3["apps.core.urls health/"]
+    R3 --> R4["Existing health response"]
+    R5["Request /api/v1/..."] --> R6["config.urls /api/v1/ include"]
+    R6 --> R7["apps.api.urls central aggregation"]
+    R7 --> R8["Domain API URLconf"]
+  end
+
+  subgraph Home["Homepage request"]
+    H1["GET /api/v1/home/"] --> H2["apps.api.views.home"]
+    H2 --> H3["Load lowest-pk site profile"]
+    H3 --> H4["Load active hero slides"]
+    H4 --> H5["Load published About Us page"]
+    H5 --> H6["Load up to 6 featured projects"]
+    H6 --> H7["Order projects by published_at desc nulls last, then -created_at, -pk"]
+    H7 --> H8["Load up to 8 active core values"]
+    H8 --> H9["Load up to 5 latest published news articles"]
+    H9 --> H10{"HOME_INCLUDE_OPEN_JOBS enabled?"}
+    H10 -- Yes --> H11["Load up to 5 open jobs"]
+    H10 -- No --> H12["Omit open_jobs key"]
+    H11 --> H13["Reuse domain serializers"]
+    H12 --> H13
+    H13 --> H14["Return grouped 200 JSON"]
+  end
+
+  subgraph Videos["Video listing"]
+    V1["GET /api/v1/videos/"] --> V2["Filter NewsMedia to VIDEO"]
+    V2 --> V3["Join published NewsArticle only"]
+    V3 --> V4["Apply video filters"]
+    V4 --> V5["Order by -published_at, display_order, pk"]
+    V5 --> V6["Paginate"]
+    V6 --> V7["Return URL, caption, order, article title slug, published_at"]
+  end
+
+  subgraph NewsFlows["News listing and detail"]
+    NW1["GET /api/v1/news/"] --> NW2["Filter NewsArticle to PUBLISHED only"]
+    NW2 --> NW3["Apply content_type, published_from, published_to, and year"]
+    NW3 --> NW4["Order by published_at desc nulls last, -created_at, -pk"]
+    NW4 --> NW5["Paginate and serialize with NewsArticleListSerializer"]
+    NW6["GET /api/v1/news/{slug}/"] --> NW7["Require PUBLISHED article by slug"]
+    NW7 --> NW8["Prefetch media ordered by display_order, pk"]
+    NW8 --> NW9["Serialize with NewsArticleDetailSerializer"]
+  end
+
+  subgraph Careers["Career listing and detail"]
+    J1["GET /api/v1/careers/"] --> J2{"Known params valid?"}
+    J2 -- No --> J3["Return 400 field errors"]
+    J2 -- Yes --> J4["Filter JobOpening to OPEN only"]
+    J4 --> J5["Apply department, employment_type, location, closing_before, closing_after"]
+    J5 --> J6["Order by published_at desc nulls last, -created_at, -pk"]
+    J6 --> J7["Paginate and serialize with JobOpeningListSerializer"]
+    J8["GET /api/v1/careers/{slug}/"] --> J9["Require OPEN job by slug"]
+    J9 --> J10["Serialize with JobOpeningDetailSerializer"]
+  end
+
+  subgraph Navigation["Navigation href resolution"]
+    N1["GET /api/v1/navigation/main/"] --> N2["Load active menu and active items"]
+    N2 --> N3{"Link type?"}
+    N3 -- PAGE --> N4["Require published page; href /pages/slug"]
+    N3 -- INTERNAL --> N5["Normalize path separately from query and fragment"]
+    N3 -- EXTERNAL --> N6["Return configured external URL"]
+    N3 -- NONE --> N7["Return null href"]
+    N4 --> N8["Build nested tree"]
+    N5 --> N8
+    N6 --> N8
+    N7 --> N8
+    N8 --> N9["Return JSON"]
+  end
+
+  subgraph Projects["Project filtering"]
+    P1["GET /api/v1/projects/"] --> P2{"Known params valid and category non-blank?"}
+    P2 -- No --> P3["Return 400 field errors, including blank category"]
+    P2 -- Yes --> P4["Filter published projects and active categories"]
+    P4 --> P5["Apply filters"]
+    P5 --> P6["Order by published_at desc nulls last, then -created_at, -pk"]
+    P6 --> P7["Paginate and serialize"]
+  end
+
+  subgraph ContactLocations["Contact locations"]
+    CL1["GET /api/v1/contact/locations/"] --> CL2["Filter OfficeLocation to is_active=True"]
+    CL2 --> CL3["Prefetch public channels with is_public=True"]
+    CL3 --> CL4["Order primary first, then name, pk"]
+    CL4 --> CL5["Order nested channels by display_order, pk"]
+    CL5 --> CL6["Paginate and serialize public fields"]
+  end
+
+  subgraph ContactPost["Optional contact inquiry"]
+    C1["POST /api/v1/contact/inquiries/"] --> C2{"Feature flag enabled?"}
+    C2 -- No --> C3["Route absent: 404"]
+    C2 -- Yes --> C4{"Throttle allowed?"}
+    C4 -- No --> C5["Return 429"]
+    C4 -- Yes --> C6["Validate input serializer"]
+    C6 -- Invalid --> C7["Return 400 field errors"]
+    C6 -- Valid --> C8["Create inquiry with status NEW"]
+    C8 --> C9["Return 201 id, status, created_at"]
+  end

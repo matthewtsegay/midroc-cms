@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant E as CMS editor
+    participant A as Django Admin
+    participant M as Model clean / save
+    participant D as PostgreSQL
+    participant P as Public API
+    participant F as Next.js frontend
+
+    E->>A: Create or edit content
+    A->>M: Form validation and save_model
+    M->>M: full_clean and cross-field rules
+    alt Validation fails
+        M-->>A: ValidationError
+        A-->>E: Correct and resubmit
+    else Validation passes
+        M->>D: INSERT or UPDATE
+        E->>A: Set status to PUBLISHED or ACTIVE or OPEN
+        A->>D: Persist visibility state
+        P->>D: Read only visible records
+        D-->>P: Published or active rows
+        P-->>F: Anonymous JSON response
+    end

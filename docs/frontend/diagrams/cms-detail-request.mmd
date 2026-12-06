@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  participant Visitor
+  participant Next as Next.js route (PROPOSED)
+  participant Django as Django API (VERIFIED)
+  Visitor->>Next: GET /pages/{slug}
+  Next->>Django: GET /api/v1/pages/{slug}/
+  Django-->>Next: Published page JSON with snake_case fields
+  Next-->>Visitor: Render page (PROPOSED)
+  Visitor->>Next: GET /companies/{slug}
+  Next->>Django: GET /api/v1/sister-companies/{slug}/
+  Django-->>Next: Active company detail and sections
+  Next-->>Visitor: Render company detail (PROPOSED)
+  Note over Next,Django: Hidden records return 404; frontend routes are not implemented

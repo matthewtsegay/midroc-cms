@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph Frontend["Next.js 16.4.6 / React 19.3.0 - versions VERIFIED"]
+    Routes["App Router routes\nStarter home VERIFIED; public routes PROPOSED"]
+    Components["Layout and content components\nfiles VERIFIED; integration PROPOSED"]
+    Data["API access\napi.ts VERIFIED; content use PROPOSED"]
+    Cache["Cache Components configured\nVERIFIED; data policy PROPOSED"]
+    Routes --> Components
+    Routes --> Data
+    Data --> Cache
+  end
+  API["Django public API\nVERIFIED read-only contracts"]
+  CMS["Django Admin\nVERIFIED authoring"]
+  DB[("PostgreSQL\nVERIFIED")]
+  CMS --> DB
+  API --> DB
+  Data --> API
+  CMS -.->|"webhook invalidation FUTURE; no hook verified"| Cache

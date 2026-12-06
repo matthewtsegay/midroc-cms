@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8f9f7;
+  --foreground: #1a1a1a;
+
+  --brand-primary: #1b4d3e;
+  --brand-dark: #15392f;
+  --brand-gold: #C9A227;
+  --brand-gold-dark: #b89320;
+  --brand-primary-soft: #e7efec;
+  --brand-gold-soft: #f6efd8;
+  --brand-footer-main: #1A4D38;
+  --brand-footer-card: #1E6B46;
+
+  --surface: #f8f9f7;
+  --surface-raised: #ffffff;
+  --ink: #1a1a1a;
+  --ink-muted: #6b7280;
+  --line: #e5e7eb;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-gold-dark: var(--brand-gold-dark);
+  --color-brand-primary-soft: var(--brand-primary-soft);
+  --color-brand-gold-soft: var(--brand-gold-soft);
+  --color-brand-footer-main: var(--brand-footer-main);
+  --color-brand-footer-card: var(--brand-footer-card);
+
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-padding-top: 6rem;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--brand-gold-soft);
+  color: var(--brand-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,9 @@
+flowchart LR
+  Visitor["Visitor"] --> Contact["Contact locations\nPROPOSED read-only frontend"]
+  Contact --> Locations["GET /api/v1/contact/locations/\nVERIFIED; paginated"]
+  Visitor -.-> Form["Inquiry form\nDEFERRED"]
+  Form -.-> Route["POST /api/v1/contact/inquiries/\nVERIFIED conditional endpoint"]
+  Route -.-> Flag{"CONTACT_INQUIRY_API_ENABLED?"}
+  Flag -.->|"default false"| Absent["Route absent by default"]
+  Flag -.->|"when explicitly enabled"| Create["Create inquiry; limited acknowledgement"]
+  Form -.-> Review["Do not promise submission until enabled and reviewed"]
