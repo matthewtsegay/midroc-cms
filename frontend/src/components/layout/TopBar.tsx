@@ -24,7 +24,7 @@ function UtilityLink({
 }) {
   const toneClasses = transparent
     ? "text-white/90 hover:text-[#F2C94C] focus-visible:ring-[#F2C94C] focus-visible:ring-offset-transparent"
-    : "text-white/95 hover:text-[#F2C94C] focus-visible:ring-[#F2C94C] focus-visible:ring-offset-[#143D29]";
+    : "text-white/95 hover:text-[#F2C94C] focus-visible:ring-[#F2C94C] focus-visible:ring-offset-[#1B4332]";
   const classes = `${UTILITY_LINK_BASE_CLASSES} ${toneClasses}`;
 
   if (external) {
@@ -51,18 +51,15 @@ function UtilityLink({
 /**
  * Slim utility strip above the fixed main navigation.
  * Transparent with white text over the homepage hero; solid dark forest green
- * once the header becomes solid or on inner pages.
+ * on inner pages and once the homepage header solidifies.
  */
 export function TopBar({
   items,
   transparent = false,
-  collapsed = false,
   staffLoginHref,
 }: {
   items: NavigationItem[];
   transparent?: boolean;
-  /** Collapses the utility bar smoothly (used on homepage scroll). */
-  collapsed?: boolean;
   /** Server-resolved Django admin URL; the env var is not available in the browser. */
   staffLoginHref?: string;
 }) {
@@ -101,19 +98,16 @@ export function TopBar({
 
   const utilityToneClasses = transparent
     ? "text-white/90 hover:text-[#F2C94C] focus-visible:ring-[#F2C94C] focus-visible:ring-offset-transparent"
-    : "text-white/95 hover:text-[#F2C94C] focus-visible:ring-[#F2C94C] focus-visible:ring-offset-[#143D29]";
-  const dividerClasses = transparent ? "bg-white/20" : "bg-white/20";
+    : "text-white/95 hover:text-[#F2C94C] focus-visible:ring-[#F2C94C] focus-visible:ring-offset-[#1B4332]";
 
   return (
     <div
-      className={`w-full overflow-hidden border-b transition-all duration-500 ease-in-out ${
-        collapsed ? "max-h-0 border-transparent py-0 opacity-0" : "max-h-10 opacity-100 py-2"
-      } ${
+      data-site-utility=""
+      className={`w-full overflow-hidden border-b py-2 transition-colors duration-300 ease-in-out ${
         transparent
-          ? "border-white/15 bg-transparent"
-          : "border-[#0e2c1e] bg-[#143D29]"
+          ? "border-transparent bg-transparent"
+          : "border-[#0e2c1e] bg-[#1B4332]"
       }`}
-      aria-hidden={collapsed ? true : undefined}
     >
       <Container className="flex items-center justify-end gap-4">
         <nav aria-label="Utility" className="ml-auto flex shrink-0 items-center gap-4 sm:gap-6">
@@ -124,14 +118,13 @@ export function TopBar({
               rel={staffLoginNewTab ? "noopener noreferrer" : undefined}
               className={`${UTILITY_LINK_BASE_CLASSES} ${utilityToneClasses}`}
               aria-label={staffLoginItem?.title ?? "Staff Login"}
-              tabIndex={collapsed ? -1 : undefined}
             >
               {staffLoginItem?.title ?? "Staff Login"}
               {staffLoginNewTab ? <span className="sr-only"> (opens in a new tab)</span> : null}
             </a>
           ) : null}
           {resolvedStaffLoginHref ? (
-            <span aria-hidden="true" className={`h-4 w-px transition-colors duration-500 ${dividerClasses}`} />
+            <span aria-hidden="true" className="h-4 w-px bg-white/20" />
           ) : null}
           <UtilityLink
             href={careersTarget.href}

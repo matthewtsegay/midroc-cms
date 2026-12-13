@@ -8,8 +8,18 @@ import type { HeroSlide, SiteProfile } from "@/lib/api/types";
 import { HeroSlider } from "./HeroSlider";
 
 vi.mock("next/link", () => ({
-  default: ({ href, children }: { href: string; children: ReactNode }) => (
-    <a href={href}>{children}</a>
+  default: ({
+    href,
+    children,
+    className,
+  }: {
+    href: string;
+    children: ReactNode;
+    className?: string;
+  }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
   ),
 }));
 
@@ -159,7 +169,7 @@ describe("HeroSlider", () => {
     expect(markup).not.toContain("<img");
   });
 
-  it("renders a full-bleed unobstructed hero with top-only scrim and fade wrapper", () => {
+  it("renders a full-bleed unobstructed hero with a left-to-right scrim and fade wrapper", () => {
     const markup = renderToStaticMarkup(
       <HeroSlider slides={slides} siteProfile={siteProfile} />,
     );
@@ -168,7 +178,10 @@ describe("HeroSlider", () => {
     expect(markup).toContain("h-screen");
     expect(markup).not.toContain("rounded-b-[36px]");
     expect(markup).not.toContain("max-h-[960px]");
-    expect(markup).toContain("from-black/45 via-black/10 to-transparent");
+    expect(markup).toContain("linear-gradient(90deg");
+    expect(markup).toContain("rgba(10,18,30,0.85)");
+    expect(markup).toContain("rgba(10,18,30,0.55)");
+    expect(markup).toContain("rgba(10,18,30,0.25)");
     expect(markup).not.toContain("from-black/75");
     expect(markup).toContain("object-cover object-center");
     expect(markup).toContain("hero-ken-burns");
@@ -179,12 +192,47 @@ describe("HeroSlider", () => {
     expect(markup).toContain("motion-reduce:transition-none");
   });
 
-  it("removes hero badge/counter controls and keeps the heading/CTAs", () => {
+  it("uses the refined hero type scale and gold pill CTAs", () => {
     const markup = renderToStaticMarkup(
       <HeroSlider slides={slides} siteProfile={siteProfile} />,
     );
 
-    expect(markup).not.toContain("Building lasting value");
+    expect(markup).toContain("text-[clamp(1.75rem,3vw,2.5rem)]");
+    expect(markup).toContain("leading-[1.15]");
+    expect(markup).toContain("tracking-[-0.02em]");
+    expect(markup).toContain("max-w-[18ch]");
+    expect(markup).toContain("max-w-[52ch]");
+    expect(markup).toContain("leading-[1.65]");
+    expect(markup).toContain("text-[rgba(255,255,255,0.82)]");
+    expect(markup).toContain("bg-[#D4AF37]");
+    expect(markup).toContain("text-[#0F172A]");
+    expect(markup).toContain("border-[rgba(234,179,8,0.6)]");
+    expect(markup).toContain("hover:-translate-y-0.5");
+    expect(markup).not.toContain("bg-white/10");
+  });
+
+  it("anchors the hero copy toward the bottom-left with open space above", () => {
+    const markup = renderToStaticMarkup(
+      <HeroSlider slides={slides} siteProfile={siteProfile} />,
+    );
+
+    expect(markup).toContain("justify-end");
+    expect(markup).toContain("mt-auto");
+    expect(markup).toContain("pb-16");
+    expect(markup).toContain("pt-32");
+    expect(markup).toContain("lg:pb-24");
+    expect(markup).toContain("lg:pt-48");
+    expect(markup).toContain("mt-8 flex flex-wrap items-center gap-3");
+  });
+
+  it("renders a gold eyebrow and keeps the heading/CTAs without badge or counter controls", () => {
+    const markup = renderToStaticMarkup(
+      <HeroSlider slides={slides} siteProfile={siteProfile} />,
+    );
+
+    expect(markup).toContain("Building lasting value");
+    expect(markup).toContain("tracking-[0.14em]");
+    expect(markup).toContain("text-[#D4AF37]");
     expect(markup).not.toContain("BUILDING SUSTAINABLE FUTURES");
     expect(markup).not.toContain("Previous slide");
     expect(markup).not.toContain("Next slide");

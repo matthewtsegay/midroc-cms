@@ -37,10 +37,10 @@ function ArrowIcon({ direction, className = "h-5 w-5" }: { direction: "prev" | "
 }
 
 const PRIMARY_CTA_CLASSES =
-  "group inline-flex items-center gap-2 rounded-full bg-[#D9A826] px-7 py-3.5 text-sm font-semibold text-[#112A1E] shadow-[0_12px_32px_rgba(0,0,0,0.22)] transition-colors duration-200 hover:bg-[#e4b535] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent motion-reduce:transition-none";
+  "group inline-flex items-center gap-2 rounded-full bg-[#D4AF37] px-6 py-3 text-sm font-semibold text-[#0F172A] shadow-[0_12px_32px_rgba(0,0,0,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#EAB308] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const SECONDARY_CTA_CLASSES =
-  "group inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-colors duration-200 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent motion-reduce:transition-none";
+  "group inline-flex items-center gap-2 rounded-full border border-[rgba(234,179,8,0.6)] bg-transparent px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#EAB308] hover:bg-[#EAB308]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAB308] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 function HeroAction({
   href,
@@ -236,6 +236,10 @@ export function HeroSlider({
   const ctaHref = getSafeCtaHref(slide.button_url);
   const videoUrl = (slide as unknown as { video?: string }).video?.trim();
   const useVideo = Boolean(videoUrl && videoUrl.length > 0);
+  const eyebrowText =
+    siteProfile?.tagline.trim() ||
+    siteProfile?.company_name.trim() ||
+    "Midroc Investment Group";
 
   return (
     <section
@@ -278,18 +282,22 @@ export function HeroSlider({
         />
       )}
 
-      {/* Subtle top gradient for white nav legibility at page top */}
+      {/* Full-height left-to-right scrim keeps the hero copy crisp without a card. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(10,18,30,0.85)_0%,rgba(10,18,30,0.55)_50%,rgba(10,18,30,0.25)_100%)]"
       />
 
-      <Container className="relative z-10 flex h-full flex-col justify-center pb-24 pt-28 sm:pt-32">
-        <div key={safeIndex} className="min-w-0">
+      <Container className="relative z-10 flex h-full flex-col justify-end pb-16 pt-36 sm:pb-20 sm:pt-44 lg:pb-24 lg:pt-52">
+        <div key={safeIndex} className="mt-auto min-w-0 pl-3 sm:pl-5 lg:pl-7">
           <FadingHeroCopy revealKey={safeIndex}>
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#D4AF37] sm:text-[13px]">
+              {eyebrowText}
+            </p>
+
             <div className="overflow-hidden">
               <h1
-                className="hero-slide-up max-w-2xl text-balance text-4xl font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-5xl lg:text-[58px]"
+                className="hero-slide-up max-w-[18ch] text-balance text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.02em] text-white"
                 style={{ animationDelay: "80ms" }}
               >
                 {slide.heading}
@@ -298,14 +306,14 @@ export function HeroSlider({
 
             {hasSubheading ? (
               <p
-                className="hero-fade-up mt-6 max-w-[54ch] text-sm leading-relaxed text-white/90 sm:text-base lg:text-[17px]"
+                className="hero-fade-up mt-5 max-w-[52ch] text-[16px] leading-[1.65] text-[rgba(255,255,255,0.82)] sm:text-[17px]"
                 style={{ animationDelay: "220ms" }}
               >
                 {slide.subheading}
               </p>
             ) : null}
 
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               {ctaHref && ctaLabel ? (
                 <div className="hero-fade-up" style={{ animationDelay: "340ms" }}>
                   <HeroAction href={ctaHref} variant="primary">
