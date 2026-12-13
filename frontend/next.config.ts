@@ -9,7 +9,18 @@ const mediaImages = getMediaImageConfig(
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  ...(mediaImages ? { images: mediaImages } : {}),
+  images: {
+    ...(mediaImages ?? {}),
+    remotePatterns: [
+      ...(mediaImages?.remotePatterns ?? []),
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+        search: "",
+      },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

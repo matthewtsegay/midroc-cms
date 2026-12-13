@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type {
+  CoreValue,
   HomeAboutTeaser,
-  NewsArticleList,
+  NewsArticleDetail,
   ProjectList,
 } from "@/lib/api/types";
 
@@ -80,15 +81,46 @@ describe("nullable and empty homepage sections", () => {
     expect(markup).not.toContain("<img");
   });
 
-  it("omits empty values and news sections and shows the projects empty state", () => {
+  it("omits empty values and projects sections and omits news section when empty", () => {
     expect(renderToStaticMarkup(<CoreValuesSection values={[]} />)).toBe("");
     const emptyProjectsMarkup = renderToStaticMarkup(
       <ProjectsSection projects={[]} />,
     );
     expect(emptyProjectsMarkup).toBe("");
-    expect(
-      renderToStaticMarkup(<LatestNewsSection articles={[]} />),
-    ).toBe("");
+    const emptyNewsMarkup = renderToStaticMarkup(<LatestNewsSection articles={[]} />);
+    expect(emptyNewsMarkup).toBe("");
+  });
+});
+
+describe("core values section renders ValueCards with hover animations", () => {
+  it("renders a grid of ValueCards with animated gold borders", () => {
+    const values: CoreValue[] = Array.from({ length: 4 }, (_, index) => ({
+      title: `Value ${index + 1}`,
+      slug: `value-${index + 1}`,
+      description: "A real value description.",
+      icon: "",
+      display_order: index + 1,
+    }));
+
+    const markup = renderToStaticMarkup(<CoreValuesSection values={values} />);
+
+    // Section renders with proper structure
+    expect(markup).toContain("Core Values");
+    expect(markup).toContain('aria-labelledby="core-values-heading"');
+    expect(markup).toContain("bg-background py-10 sm:py-14 lg:py-16");
+
+    // Renders 4 ValueCards in a grid
+    expect(markup).toContain("Value 1");
+    expect(markup).toContain("Value 2");
+    expect(markup).toContain("Value 3");
+    expect(markup).toContain("Value 4");
+    expect(markup).toContain("mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6");
+
+    // Current Core Value card hover/focus styling (soft shadow + gold border highlight + lift)
+    expect(markup).toContain("hover:border-brand-gold/60");
+    expect(markup).toContain("motion-safe:hover:-translate-y-1");
+    expect(markup).toContain("shadow-[0_2px_10px_rgba(15,23,42,0.03)]");
+    expect(markup).toContain("hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)]");
   });
 });
 
@@ -109,12 +141,14 @@ describe("homepage display limits", () => {
     cover_image: null,
   }));
 
-  const articles: NewsArticleList[] = Array.from({ length: 6 }, (_, index) => ({
+  const articles: NewsArticleDetail[] = Array.from({ length: 6 }, (_, index) => ({
     title: `Article ${index + 1}`,
     slug: `article-${index + 1}`,
     content_type: "NEWS",
     summary: "",
     published_at: "2026-01-01T00:00:00Z",
+    body: "",
+    media: [],
   }));
 
   it("shows at most six featured projects", () => {
@@ -130,16 +164,16 @@ describe("homepage display limits", () => {
     expect(markup).not.toContain('href="/projects/project-7"');
   });
 
-  it("shows at most five news articles", () => {
+  it("shows at most three latest news articles", () => {
     const markup = renderToStaticMarkup(
       <LatestNewsSection articles={articles} />,
     );
 
-    expect(markup).toContain("Article 5");
-    expect(markup).not.toContain("Article 6");
+    expect(markup).toContain("Article 3");
+    expect(markup).not.toContain("Article 4");
     expect(markup).toContain('href="/news"');
-    expect(markup).toContain("View All News");
+    expect(markup).toContain("All articles");
     expect(markup).toContain('href="/news/article-1"');
-    expect(markup).not.toContain('href="/news/article-6"');
+    expect(markup).not.toContain('href="/news/article-4"');
   });
 });

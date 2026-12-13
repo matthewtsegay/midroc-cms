@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import JobOpening
+from .models import JobApplication, JobOpening
 
 
 @admin.register(JobOpening)
@@ -21,3 +21,39 @@ class JobOpeningAdmin(admin.ModelAdmin):
         if not change or not obj.created_by_id:
             obj.created_by = request.user
         super().save_model(request, obj, form, change)
+
+
+@admin.register(JobApplication)
+class JobApplicationAdmin(admin.ModelAdmin):
+    list_display = (
+        "full_name",
+        "email",
+        "phone",
+        "job_opening",
+        "current_role",
+        "years_of_experience",
+        "status",
+        "created_at",
+    )
+    list_filter = ("status", "job_opening")
+    search_fields = ("full_name", "email", "phone", "current_role", "location")
+    readonly_fields = ("created_at", "cv")
+    fieldsets = (
+        (
+            "Applicant",
+            {
+                "fields": (
+                    "job_opening",
+                    "full_name",
+                    "email",
+                    "phone",
+                    "location",
+                    "current_role",
+                    "years_of_experience",
+                    "linkedin_url",
+                    "cv",
+                )
+            },
+        ),
+        ("Management", {"fields": ("status", "created_at")}),
+    )

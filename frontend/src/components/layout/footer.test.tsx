@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import type {
   ContactChannel,
-  NavigationItem,
   OfficeLocation,
   SiteProfile,
 } from "@/lib/api/types";
@@ -36,34 +35,6 @@ const siteProfile: SiteProfile = {
   copyright_text: "",
   updated_at: "2026-01-01T00:00:00Z",
 };
-
-const navigationItems: NavigationItem[] = [
-  {
-    title: "About Us",
-    link_type: "PAGE",
-    page_slug: "about-us",
-    href: "/pages/about-us",
-    open_new_tab: false,
-    display_order: 1,
-    children: [],
-  },
-  {
-    title: "Group label",
-    link_type: "NONE",
-    href: null,
-    open_new_tab: false,
-    display_order: 2,
-    children: [],
-  },
-  {
-    title: "Partner site",
-    link_type: "EXTERNAL",
-    href: "https://example.com/partner",
-    open_new_tab: true,
-    display_order: 3,
-    children: [],
-  },
-];
 
 const channels: ContactChannel[] = [
   {
@@ -108,7 +79,6 @@ describe("FooterView", () => {
   const markup = renderToStaticMarkup(
     <FooterView
       siteProfile={siteProfile}
-      navigationItems={navigationItems}
       office={office}
     />,
   );
@@ -135,8 +105,12 @@ describe("FooterView", () => {
       "utf8",
     );
 
-    expect(styles).toContain("--brand-footer-main: #165341;");
-    expect(styles).toContain("--brand-footer-card: #1b4d3e;");
+    expect(styles).toContain("--brand-leafy: #1d734c;");
+    expect(styles).toContain("--brand-primary: #1d734c;");
+    expect(styles).toContain("--brand-forest: #1d734c;");
+    expect(styles).toContain("--brand-forest-dark: #1c6b48;");
+    expect(styles).toContain("--brand-footer-main: #1d734c;");
+    expect(styles).toContain("--brand-footer-strip: #155c3f;");
     expect(styles).toContain("--brand-gold: #c9a227;");
   });
 
@@ -186,7 +160,6 @@ describe("FooterView", () => {
     const customMarkup = renderToStaticMarkup(
       <FooterView
         siteProfile={{ ...siteProfile, copyright_text: "© 2024 Midroc Group" }}
-        navigationItems={navigationItems}
         office={office}
       />,
     );
@@ -199,7 +172,6 @@ describe("FooterView", () => {
     const missingOfficeMarkup = renderToStaticMarkup(
       <FooterView
         siteProfile={siteProfile}
-        navigationItems={navigationItems}
         office={null}
       />,
     );
@@ -213,7 +185,6 @@ describe("FooterView", () => {
     const missingNavigationMarkup = renderToStaticMarkup(
       <FooterView
         siteProfile={siteProfile}
-        navigationItems={null}
         office={office}
       />,
     );

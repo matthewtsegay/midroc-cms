@@ -89,6 +89,7 @@ const careerFixture: JobOpeningDetail = {
   department: "Engineering",
   employment_type: "FULL_TIME",
   location: "Addis Ababa",
+  summary: "Role summary.",
   closing_date: null,
   published_at: null,
   description: "Role description.",

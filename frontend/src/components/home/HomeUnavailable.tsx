@@ -48,7 +48,7 @@ export function HomeUnavailable({
     <Container className="flex flex-1 items-center py-16 sm:py-20">
       <section
         role="alert"
-        className="mx-auto w-full max-w-3xl rounded-2xl border border-line bg-white p-8"
+        className="mx-auto w-full max-w-3xl rounded-[20px] border border-line/60 bg-white p-8 shadow-[0_4px_20px_rgba(15,23,42,0.05)] sm:p-10"
       >
         <h1 className="text-3xl font-semibold tracking-tight text-brand-dark">
           The homepage is temporarily unavailable
@@ -69,7 +69,7 @@ export function HomeUnavailable({
             setIsRefreshing(true);
             router.refresh();
           }}
-          className="mt-6 inline-flex min-h-11 items-center rounded-md bg-brand-primary px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-brand-primary px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isRefreshing ? "Retrying..." : "Try again"}
         </button>

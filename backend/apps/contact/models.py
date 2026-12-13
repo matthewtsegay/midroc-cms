@@ -9,7 +9,7 @@ class OfficeLocation(models.Model):
     address = models.TextField()
     city = models.CharField(max_length=100, blank=True)
     country = models.CharField(max_length=100, blank=True)
-    map_embed_url = models.URLField(blank=True)
+    map_embed_url = models.URLField(max_length=1000, blank=True)
     latitude = models.DecimalField(
         max_digits=9,
         decimal_places=6,

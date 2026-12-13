@@ -1,57 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
-import type { NewsArticleList } from "@/lib/api/types";
+import type { NewsArticleDetail } from "@/lib/api/types";
 
 import { NewsCard } from "@/components/shared/NewsCard";
-import { SectionHeading } from "@/components/shared/SectionHeading";
-import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { ScrollRevealList } from "@/components/ui/ScrollRevealList";
+import { revealItemClassName, revealItemStyle } from "@/components/ui/scroll-reveal";
 
 /**
- * Latest news and events section with alternating layout and entrance animations.
- * Displays news cards with visual elements and Read More links.
- * Note: The listing API does not expose news images (media is only in the detail endpoint).
- * Images would require N+1 detail fetches, so a branded fallback is used.
+ * Latest news section (homepage).
+ * Editorial 3-column card layout: image on top, date/title below.
  */
 export function LatestNewsSection({
   articles,
 }: {
-  articles: NewsArticleList[];
+  articles: NewsArticleDetail[];
 }) {
-  const visibleArticles = articles.slice(0, 5);
-  const [visibleItems, setVisibleItems] = useState<Set<number>>(new Set());
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (visibleArticles.length === 0) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            // Stagger the visibility of each card
-            visibleArticles.forEach((_, index) => {
-              setTimeout(() => {
-                setVisibleItems((prev) => new Set(prev).add(index));
-              }, index * 100);
-            });
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.2, rootMargin: "0px 0px -50px 0px" },
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [visibleArticles]);
+  const visibleArticles = articles.slice(0, 3);
 
   if (articles.length === 0 || visibleArticles.length === 0) {
     return null;
@@ -59,38 +26,49 @@ export function LatestNewsSection({
 
   return (
     <section
-      ref={sectionRef}
       id="latest-news"
       aria-labelledby="latest-news-heading"
-      className="bg-white py-20 sm:py-24 lg:py-28"
+      className="bg-background py-10 sm:py-14 lg:py-16"
     >
-      <Container>
-        <SectionHeading
-          id="latest-news-heading"
-          title="Latest News and Events"
-          align="left"
-        />
+      <Container className="px-4 sm:px-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span aria-hidden="true" className="mb-4 block h-1 w-14 rounded-full bg-brand-gold" />
+            <h2
+              id="latest-news-heading"
+              className="text-3xl font-semibold tracking-[-0.03em] text-[#0C1511] sm:text-4xl lg:text-[2.75rem]"
+            >
+              Latest news
+            </h2>
+          </div>
 
-        <ul
+          <Link
+            href="/news"
+            className="inline-flex w-fit items-center text-sm font-medium text-[#143D29] underline decoration-[#143D29]/30 underline-offset-4 transition-colors hover:text-[#0C1511] hover:decoration-[#143D29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:text-base"
+          >
+            All articles
+          </Link>
+        </div>
+
+        <ScrollRevealList
           role="list"
-          className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8"
+          staggerMs={120}
+          y={32}
+          durationMs={600}
+          threshold={0.12}
         >
           {visibleArticles.map((article, index) => (
-            <li key={`${article.slug}-${index}`} className="h-full">
-              <NewsCard
-                article={article}
-                index={index}
-                isVisible={visibleItems.has(index)}
-              />
+            <li
+              key={`${article.slug || article.title}-${index}`}
+              data-revealed="true"
+              className={revealItemClassName}
+              style={revealItemStyle(index, 120, 600)}
+            >
+              <NewsCard article={article} />
             </li>
           ))}
-        </ul>
-
-        <div className="mt-10 flex justify-center">
-          <Button href="/news" variant="primary" className="min-w-40">
-            View All News
-          </Button>
-        </div>
+        </ScrollRevealList>
       </Container>
     </section>
   );

@@ -7,14 +7,35 @@ import type { NavigationItem } from "@/lib/api/types";
 
 import { normalizeNavigationItems, resolveNavigationTarget } from "./navigation-links";
 
-const TOP_LEVEL_LINK_CLASSES =
-  "relative inline-flex min-h-12 items-center whitespace-nowrap px-3 text-sm font-medium tracking-[0.05em] text-brand-dark transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 after:absolute after:bottom-3 after:left-3 after:right-3 after:h-[2px] after:bg-brand-gold after:origin-center after:scale-x-0 after:transition-transform after:duration-200 after:ease-out after:content-[''] hover:after:scale-x-100";
+export type NavbarTone = "dark" | "light";
 
-const TOP_LEVEL_LABEL_CLASSES =
-  "inline-flex min-h-12 items-center whitespace-nowrap px-3 text-sm font-medium tracking-[0.05em] text-ink-muted";
+const TOP_LEVEL_LINK_BASE_CLASSES =
+  "relative inline-flex min-h-12 items-center whitespace-nowrap px-3 text-sm font-medium tracking-[0.05em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 after:absolute after:bottom-3 after:left-3 after:right-3 after:h-[2px] after:bg-brand-gold after:origin-center after:scale-x-0 after:transition-transform after:duration-200 after:ease-out after:content-[''] hover:after:scale-x-100";
 
-const TOP_LEVEL_BUTTON_CLASSES =
-  "group inline-flex min-h-12 items-center gap-1.5 whitespace-nowrap px-3 text-sm font-medium tracking-[0.05em] text-brand-dark transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 after:absolute after:bottom-3 after:left-3 after:right-3 after:h-[2px] after:bg-brand-gold after:origin-center after:scale-x-0 after:transition-transform after:duration-200 after:ease-out after:content-[''] group-hover:after:scale-x-100";
+const TOP_LEVEL_LABEL_BASE_CLASSES =
+  "inline-flex min-h-12 items-center whitespace-nowrap px-3 text-sm font-medium tracking-[0.05em]";
+
+const TOP_LEVEL_BUTTON_BASE_CLASSES =
+  "group relative inline-flex min-h-12 items-center gap-1.5 whitespace-nowrap px-3 text-sm font-medium tracking-[0.05em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 after:absolute after:bottom-3 after:left-3 after:right-3 after:h-[2px] after:bg-brand-gold after:origin-center after:scale-x-0 after:transition-transform after:duration-200 after:ease-out after:content-[''] group-hover:after:scale-x-100";
+
+const TOP_LEVEL_TONE_CLASSES: Record<NavbarTone, string> = {
+  dark: "text-neutral-900 hover:text-[#143D29]",
+  light: "text-white/90 hover:text-white",
+};
+
+const TOP_LEVEL_LABEL_TONE_CLASSES: Record<NavbarTone, string> = {
+  dark: "text-ink-muted",
+  light: "text-white/60",
+};
+
+function topLevelLinkClasses(tone: NavbarTone): string {
+  return `${TOP_LEVEL_LINK_BASE_CLASSES} ${TOP_LEVEL_TONE_CLASSES[tone]}`;
+}
+
+function topLevelButtonClasses(tone: NavbarTone): string {
+  return `${TOP_LEVEL_BUTTON_BASE_CLASSES} ${TOP_LEVEL_TONE_CLASSES[tone]}`;
+}
+
 
 const TOP_LEVEL_PANEL_CLASSES =
   "absolute left-0 top-full z-50 mt-1";
@@ -23,13 +44,13 @@ const TOP_LEVEL_PANEL_CARD_CLASSES =
   "min-w-[240px] max-w-[280px] overflow-hidden rounded-none border border-line/80 bg-white shadow-[0_18px_45px_rgba(21,57,47,0.16)] ring-1 ring-black/[0.02]";
 
 const NESTED_LINK_CLASSES =
-  "flex min-h-10 w-full items-center rounded-none px-4 py-2.5 pr-10 text-sm font-medium text-ink transition-colors duration-150 hover:bg-brand-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2";
+  "flex min-h-10 w-full items-center rounded-none px-4 py-2.5 pr-10 text-sm font-medium text-ink transition-colors duration-150 hover:bg-brand-forest hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2";
 
 const NESTED_LABEL_CLASSES =
   "flex min-h-10 w-full items-center px-4 py-2.5 pr-10 text-sm font-medium text-ink-muted";
 
 const NESTED_BUTTON_CLASSES =
-  "group flex min-h-10 w-full cursor-pointer list-none items-center justify-between gap-2 break-words rounded-none px-4 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-brand-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2";
+  "group flex min-h-10 w-full cursor-pointer list-none items-center justify-between gap-2 break-words rounded-none px-4 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-brand-forest hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2";
 
 const NESTED_PANEL_CLASSES = "mt-0.5 ml-2 border-l border-line/80 pl-2";
 
@@ -82,6 +103,7 @@ function ExternalLink({
 interface NavItemProps {
   item: NavigationItem;
   level: number;
+  tone: NavbarTone;
   onNavigate: () => void;
   parentIsOpen?: boolean;
 }
@@ -89,6 +111,7 @@ interface NavItemProps {
 function DesktopNavItem({
   item,
   level,
+  tone,
   onNavigate,
   parentIsOpen = false,
 }: NavItemProps) {
@@ -165,7 +188,7 @@ function DesktopNavItem({
                 <ExternalLink
                   href={target.href}
                   newTab={target.newTab}
-                  className={TOP_LEVEL_LINK_CLASSES}
+                  className={topLevelLinkClasses(tone)}
                   onClick={handleLinkClick}
                 >
                   {item.title}
@@ -173,7 +196,7 @@ function DesktopNavItem({
               ) : (
                 <Link
                   href={target.href}
-                  className={TOP_LEVEL_LINK_CLASSES}
+                  className={topLevelLinkClasses(tone)}
                   onClick={handleLinkClick}
                 >
                   {item.title}
@@ -182,7 +205,7 @@ function DesktopNavItem({
             ) : (
               <button
                 type="button"
-                className={TOP_LEVEL_BUTTON_CLASSES}
+                className={topLevelButtonClasses(tone)}
                 aria-haspopup="true"
                 aria-expanded={isOpen}
               >
@@ -202,6 +225,7 @@ function DesktopNavItem({
                   <DesktopNavList
                     items={item.children}
                     level={level + 1}
+                    tone={tone}
                     onNavigate={onNavigate}
                     parentIsOpen={isOpen}
                   />
@@ -274,6 +298,7 @@ function DesktopNavItem({
               <DesktopNavList
                 items={item.children}
                 level={level + 1}
+                tone={tone}
                 onNavigate={onNavigate}
                 parentIsOpen={isOpen}
               />
@@ -287,14 +312,14 @@ function DesktopNavItem({
   if (!target) {
     return (
       <li>
-        <span className={isTopLevel ? TOP_LEVEL_LABEL_CLASSES : NESTED_LABEL_CLASSES}>
+        <span className={isTopLevel ? `${TOP_LEVEL_LABEL_BASE_CLASSES} ${TOP_LEVEL_LABEL_TONE_CLASSES[tone]}` : NESTED_LABEL_CLASSES}>
           {item.title}
         </span>
       </li>
     );
   }
 
-  const linkClasses = isTopLevel ? TOP_LEVEL_LINK_CLASSES : NESTED_LINK_CLASSES;
+  const linkClasses = isTopLevel ? topLevelLinkClasses(tone) : NESTED_LINK_CLASSES;
 
   return (
     <li>
@@ -319,11 +344,13 @@ function DesktopNavItem({
 function DesktopNavList({
   items,
   level,
+  tone,
   onNavigate,
   parentIsOpen = true,
 }: {
   items: NavigationItem[];
   level: number;
+  tone: NavbarTone;
   onNavigate: () => void;
   parentIsOpen?: boolean;
 }) {
@@ -337,6 +364,7 @@ function DesktopNavList({
           key={`${item.title}-${item.display_order}-${index}`}
           item={item}
           level={level}
+          tone={tone}
           onNavigate={onNavigate}
           parentIsOpen={parentIsOpen}
         />
@@ -349,7 +377,13 @@ function DesktopNavList({
  * Desktop navigation with hover-based dropdowns.
  * Uses client-side state for hover/focus management.
  */
-export function Navbar({ items }: { items: NavigationItem[] }) {
+export function Navbar({
+  items,
+  tone = "dark",
+}: {
+  items: NavigationItem[];
+  tone?: NavbarTone;
+}) {
   const navItems = normalizeNavigationItems(items);
 
   if (navItems.length === 0) {
@@ -358,7 +392,7 @@ export function Navbar({ items }: { items: NavigationItem[] }) {
 
   return (
     <nav aria-label="Primary" className="hidden xl:block">
-      <DesktopNavList items={navItems} level={0} onNavigate={() => {}} />
+      <DesktopNavList items={navItems} level={0} tone={tone} onNavigate={() => {}} />
     </nav>
   );
 }

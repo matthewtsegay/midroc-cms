@@ -1,13 +1,21 @@
 from django.db.models import F
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 
 from apps.api.filters import parse_date_value, validate_choice
 from apps.api.pagination import CmsPageNumberPagination
+from apps.api.throttling import ContactInquiryThrottle
 from apps.careers.models import JobOpening
 
-from .serializers import JobOpeningDetailSerializer, JobOpeningListSerializer
+from .serializers import (
+    JobApplicationCreatedSerializer,
+    JobApplicationCreateSerializer,
+    JobOpeningDetailSerializer,
+    JobOpeningListSerializer,
+)
 
 DEFAULT_CAREERS_ORDERING = (
     F("published_at").desc(nulls_last=True),
@@ -82,12 +90,13 @@ def public_job_queryset(*, include_detail=False):
         "department",
         "employment_type",
         "location",
+        "description",
         "closing_date",
         "published_at",
         "created_at",
     ]
     if include_detail:
-        fields.extend(["description", "requirements"])
+        fields.append("requirements")
 
     return JobOpening.objects.filter(status=JobOpening.Status.OPEN).only(*fields)
 
@@ -142,3 +151,22 @@ class JobOpeningDetailView(PublicReadOnlyMixin, generics.RetrieveAPIView):
     lookup_field = "slug"
     lookup_url_kwarg = "slug"
     queryset = public_job_queryset(include_detail=True)
+
+
+class JobApplicationCreateView(generics.CreateAPIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    http_method_names = ["post", "options"]
+    serializer_class = JobApplicationCreateSerializer
+    parser_classes = [MultiPartParser, FormParser]
+    throttle_classes = [ContactInquiryThrottle]
+    throttle_scope = "contact"
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        application = serializer.save()
+        return Response(
+            JobApplicationCreatedSerializer(application).data,
+            status=status.HTTP_201_CREATED,
+        )

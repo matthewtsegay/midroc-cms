@@ -90,6 +90,7 @@ class ContentPageDetailApiTests(APITestCase):
                 "body",
                 "image",
                 "image_alt",
+                "images",
                 "layout_type",
                 "display_order",
             },
@@ -99,6 +100,9 @@ class ContentPageDetailApiTests(APITestCase):
         self.assertEqual(section["layout_type"], "FULL_WIDTH")
         self.assertTrue(section["image"].startswith("http://testserver"))
         self.assertTrue(section["image"].endswith("pages/sections/history.png"))
+        self.assertEqual(len(section["images"]), 1)
+        self.assertEqual(section["images"][0]["caption"], "")
+        self.assertTrue(section["images"][0]["image"].endswith("pages/sections/history.png"))
 
     def test_draft_page_returns_404(self):
         self.create_page(published=False)

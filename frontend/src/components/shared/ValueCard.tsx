@@ -1,62 +1,38 @@
 import type { CoreValue } from "@/lib/api/types";
 
-import { Card } from "@/components/ui/Card";
-
 /**
- * Core Value card with lift, gold shadow, and animated gold border on hover/focus.
- * Border draws clockwise around all four sides.
- * Combines three effects: upward movement + animated gold outline + gold shadow.
+ * Core Value card with a crisp white surface, subtle border, soft shadow,
+ * and Midroc-gold border highlight on hover/focus.
  */
 export function ValueCard({ value }: { value: CoreValue }) {
   return (
-    <div className="relative group">
-      {/* Animated gold border - four elements for each side, drawn clockwise */}
-      <div
-        className="absolute inset-0 rounded-[inherit] pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 motion-reduce:transition-none"
+    <div
+      role="group"
+      aria-label={value.title}
+      tabIndex={0}
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-sm transition-[transform,box-shadow,border-color] duration-300 ease-out hover:border-brand-gold/60 hover:shadow-md focus-visible:border-brand-gold focus-visible:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white motion-safe:hover:-translate-y-1 motion-safe:focus-visible:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+    >
+      <span
         aria-hidden="true"
+        className="mb-5 flex h-11 w-11 items-center justify-center rounded-full border border-brand-gold/45 bg-white transition-all duration-300 ease-out group-hover:border-brand-gold group-hover:bg-brand-gold/10 group-focus-visible:border-brand-gold group-focus-visible:bg-brand-gold/10 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-45 motion-safe:group-focus-visible:scale-110 motion-safe:group-focus-visible:rotate-45 motion-reduce:transition-none"
       >
-        {/* Top border - draws left to right (1st) */}
-        <span
-          className="absolute top-0 left-0 h-[2px] w-0 bg-brand-gold origin-left group-hover:w-full transition-transform duration-500 ease-out motion-reduce:transition-none"
-          style={{ transformOrigin: "left" }}
-        />
-        {/* Right border - draws top to bottom (2nd, delayed) */}
-        <span
-          className="absolute top-0 right-0 w-[2px] h-0 bg-brand-gold origin-top group-hover:h-full transition-transform duration-500 ease-out delay-125 motion-reduce:transition-none"
-          style={{ transformOrigin: "top" }}
-        />
-        {/* Bottom border - draws right to left (3rd, delayed) */}
-        <span
-          className="absolute bottom-0 right-0 h-[2px] w-0 bg-brand-gold origin-right group-hover:w-full transition-transform duration-500 ease-out delay-250 motion-reduce:transition-none"
-          style={{ transformOrigin: "right" }}
-        />
-        {/* Left border - draws bottom to top (4th, delayed) */}
-        <span
-          className="absolute bottom-0 left-0 w-[2px] h-0 bg-brand-gold origin-bottom group-hover:h-full transition-transform duration-500 ease-out delay-375 motion-reduce:transition-none"
-          style={{ transformOrigin: "bottom" }}
-        />
-      </div>
+        <span className="h-2.5 w-2.5 rotate-45 bg-brand-gold transition-transform duration-300 ease-out motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-225 motion-safe:group-focus-visible:scale-110 motion-safe:group-focus-visible:rotate-225 motion-reduce:transition-none" />
+      </span>
 
-      <Card
-        className="relative z-10 flex h-full flex-col border-transparent bg-brand-primary-soft/60 p-6 shadow-none transition-all duration-500 hover:-translate-y-8 hover:shadow-[0_24px_48px_rgba(201,162,39,0.25)] group-hover:border-brand-gold motion-reduce:transition-none group"
-      >
-        <span
-          aria-hidden="true"
-          className="mb-5 flex h-11 w-11 items-center justify-center rounded-full border border-brand-gold/45 bg-white transition-all duration-300 group-hover:border-brand-gold group-hover:bg-brand-gold/10 group-hover:scale-110 group-hover:rotate-45 motion-reduce:transition-none"
-        >
-          <span className="h-2.5 w-2.5 rotate-45 bg-brand-gold transition-transform duration-300 group-hover:scale-110 group-hover:rotate-225 motion-reduce:transition-none" />
-        </span>
+      <h3 className="text-lg font-semibold leading-snug tracking-tight text-[#0C1511]">
+        {value.title}
+      </h3>
 
-        <h3 className="text-lg font-semibold leading-snug tracking-tight text-brand-dark">
-          {value.title}
-        </h3>
+      {value.description.trim() ? (
+        <p className="mt-3 text-sm leading-6 text-[#3F4743]">
+          {value.description}
+        </p>
+      ) : null}
 
-        {value.description.trim() ? (
-          <p className="mt-3 text-sm leading-6 text-ink-muted">
-            {value.description}
-          </p>
-        ) : null}
-      </Card>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-brand-gold/80 transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
+      />
     </div>
   );
 }

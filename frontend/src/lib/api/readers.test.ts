@@ -222,7 +222,7 @@ describe("API reader boundaries", () => {
     "contact.ts": 1,
     "pages.ts": 1,
     "projects.ts": 3,
-    "news.ts": 2,
+    "news.ts": 3,
     "careers.ts": 2,
   };
 

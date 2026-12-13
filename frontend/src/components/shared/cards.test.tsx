@@ -4,15 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 
 import type {
   CoreValue,
-  NewsArticleList,
+  NewsArticleDetail,
   ProjectList,
 } from "@/lib/api/types";
 
 import {
   NEWS_CONTENT_TYPE_LABELS,
-  NewsCard,
   formatPublishedDate,
-} from "./NewsCard";
+} from "@/lib/news-display";
+
+import { NewsCard } from "./NewsCard";
 import { PROJECT_STATUS_LABELS, ProjectCard } from "./ProjectCard";
 import { ValueCard } from "./ValueCard";
 
@@ -21,14 +22,17 @@ vi.mock("next/image", () => ({
     src,
     alt,
     preload,
+    className,
   }: {
     src: string;
     alt: string;
     preload?: boolean;
+    className?: string;
   }) => (
     <img
       src={src}
       alt={alt}
+      className={className}
       data-preload={preload ? "true" : undefined}
     />
   ),
@@ -47,15 +51,23 @@ const project: ProjectList = {
   progress_percent: null,
   is_featured: true,
   published_at: "2026-01-01T00:00:00Z",
-  cover_image: null,
+  cover_image: {
+    image: "http://127.0.0.1:8000/media/project.jpg",
+    alt_text: "Bridge at sunrise",
+    caption: "",
+    is_cover: true,
+    display_order: 1,
+  },
 };
 
-const article: NewsArticleList = {
+const article: NewsArticleDetail = {
   title: "Community event",
   slug: "community-event",
   content_type: "EVENT",
   summary: "A real article summary.",
   published_at: "2026-11-05T09:00:00Z",
+  body: "Full article body content here.",
+  media: [],
 };
 
 const value: CoreValue = {
@@ -67,18 +79,18 @@ const value: CoreValue = {
 };
 
 describe("ProjectCard", () => {
-  it("links real project content to its detail route without a fake action", () => {
+  it("renders a full-image card that links real project content to its detail route", () => {
     const markup = renderToStaticMarkup(<ProjectCard project={project} />);
 
     expect(markup).toContain("Regional bridge");
-    expect(markup).toContain("Infrastructure");
-    expect(markup).toContain("Ongoing");
-    expect(markup).toContain("Addis Ababa");
     expect(markup).toContain("A real project summary.");
+    expect(markup).toContain("Read More");
     expect(markup).toContain('href="/projects/regional-bridge"');
+    expect(markup).toContain("object-cover");
+    expect(markup).toContain("from-black/90");
+    expect(markup).toContain("line-clamp-3");
+    expect(markup).toContain("group-hover:scale-105");
     expect(markup).not.toContain("<button");
-    expect(markup).not.toContain("Read More");
-    expect(markup).not.toContain("View All");
   });
 
   it("does not link a project without a real slug", () => {
@@ -86,30 +98,21 @@ describe("ProjectCard", () => {
       <ProjectCard project={{ ...project, slug: "" }} />,
     );
 
-    expect(markup).not.toContain("<a");
+    expect(markup).not.toMatch(/<a[\s>]/);
+    expect(markup).not.toContain("Read More");
   });
 
-  it("handles a null cover without inventing a photograph", () => {
-    const markup = renderToStaticMarkup(<ProjectCard project={project} />);
+  it("keeps a safe image-less fallback without inventing a photo", () => {
+    const markup = renderToStaticMarkup(
+      <ProjectCard project={{ ...project, cover_image: null }} />,
+    );
 
     expect(markup).not.toContain("<img");
+    expect(markup).toContain("Regional bridge");
   });
 
   it("uses the API cover and alt text when present", () => {
-    const markup = renderToStaticMarkup(
-      <ProjectCard
-        project={{
-          ...project,
-          cover_image: {
-            image: "http://127.0.0.1:8000/media/project.jpg",
-            alt_text: "Bridge at sunrise",
-            caption: "",
-            is_cover: true,
-            display_order: 1,
-          },
-        }}
-      />,
-    );
+    const markup = renderToStaticMarkup(<ProjectCard project={project} />);
 
     expect(markup).toContain('src="http://127.0.0.1:8000/media/project.jpg"');
     expect(markup).toContain('alt="Bridge at sunrise"');
@@ -145,26 +148,33 @@ describe("ProjectCard", () => {
 });
 
 describe("NewsCard", () => {
-  it("renders a detail link with type, date, summary, and Read More", () => {
-    const markup = renderToStaticMarkup(<NewsCard article={article} />);
+  it("renders a detail link with type, date, reading time, title, and Read More", () => {
+    const markup = renderToStaticMarkup(<NewsCard article={article} layout="horizontal" />);
 
     expect(markup).toContain("Community event");
     expect(markup).toContain("Event");
     expect(markup).toMatch(/datetime="2026-11-05T09:00:00Z"/i);
     expect(markup).toContain("5 November 2026");
-    expect(markup).toContain("A real article summary.");
+    expect(markup).toContain("1 min read");
     expect(markup).toContain('href="/news/community-event"');
     expect(markup).not.toContain("<button");
     expect(markup).toContain("Read More");
+    expect(markup).toContain('class="text-line" aria-hidden="true">|</span>');
+    expect(markup).not.toContain("\u2022");
     expect(markup).not.toContain("View All");
+    // 50/50 desktop layout + framed/elevated image
+    expect(markup).toContain("md:w-1/2");
+    expect(markup).toContain("md:flex-row");
+    expect(markup).toContain("rounded-xl");
+    expect(markup).toContain("border-white");
   });
 
-  it("does not link a news card without a backend slug", () => {
+  it("links to the news index when slug is empty", () => {
     const markup = renderToStaticMarkup(
       <NewsCard article={{ ...article, slug: "" }} />,
     );
 
-    expect(markup).not.toContain("<a");
+    expect(markup).toContain('href="/news"');
   });
 
   it("omits an invalid date instead of inventing one", () => {
@@ -207,5 +217,17 @@ describe("ValueCard", () => {
     );
 
     expect(markup).not.toContain("<p");
+  });
+
+  it("applies the animated gold border, lift, and gold shadow on hover", () => {
+    const markup = renderToStaticMarkup(<ValueCard value={value} />);
+
+    // Core value card: lift up on hover, soft shadow, Midroc gold border highlight.
+    expect(markup).toContain("motion-safe:hover:-translate-y-1");
+    expect(markup).toContain("hover:border-brand-gold/60");
+    expect(markup).toContain("hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)]");
+    expect(markup).toContain("shadow-[0_2px_10px_rgba(15,23,42,0.03)]");
+    expect(markup).toContain("focus-visible:border-brand-gold");
+    expect(markup).toContain("motion-reduce:transition-none");
   });
 });

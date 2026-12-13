@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
-import {
-  NEWS_CONTENT_TYPE_LABELS,
-  formatPublishedDate,
-} from "@/components/shared/NewsCard";
+import { InnerPageLayout } from "@/components/layout/InnerPageLayout";
 import { Container } from "@/components/ui/Container";
 import { ApiError } from "@/lib/api/errors";
 import { getNewsArticle } from "@/lib/api/news";
 import { ApiQueryError } from "@/lib/api/query";
 import type { NewsArticleDetail, NewsMedia } from "@/lib/api/types";
+import {
+  NEWS_CONTENT_TYPE_LABELS,
+  formatPublishedDate,
+} from "@/lib/news-display";
 
 type NewsArticlePageProps = {
   params: Promise<{ slug: string }>;
@@ -41,7 +42,7 @@ function NewsMediaItem({ media }: { media: NewsMedia }) {
 
     const caption = media.caption.trim();
     return (
-      <figure className="overflow-hidden rounded-2xl border border-line bg-white">
+      <figure className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-xs sm:rounded-3xl">
         <div className="relative aspect-[16/10] bg-brand-primary-soft">
           <Image
             src={media.file}
@@ -105,19 +106,22 @@ export default async function NewsArticlePage({
   );
 
   return (
-    <article className="flex-1">
-      <header className="border-b border-line bg-white">
-        <Container className="max-w-4xl py-12 sm:py-16 lg:py-20">
+    <InnerPageLayout
+      title={article.title}
+      breadcrumbs={[
+        { label: "News & Media", href: "/news" },
+        { label: article.title },
+      ]}
+    >
+      <Container className="max-w-4xl">
+        <article className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:rounded-3xl sm:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-primary">
             {NEWS_CONTENT_TYPE_LABELS[article.content_type]}
           </p>
-          <h1 className="mt-3 text-balance text-4xl font-semibold leading-tight tracking-tight text-brand-dark sm:text-5xl">
-            {article.title}
-          </h1>
           {publishedDate ? (
             <time
               dateTime={article.published_at}
-              className="mt-5 block text-sm text-ink-muted"
+              className="mt-3 block text-sm text-ink-muted"
             >
               {publishedDate}
             </time>
@@ -127,44 +131,38 @@ export default async function NewsArticlePage({
               {article.summary}
             </p>
           ) : null}
-        </Container>
-      </header>
 
-      {body ? (
-        <section
-          aria-label="Article"
-          className="py-10 sm:py-14 lg:py-16"
-        >
-          <Container className="max-w-4xl">
-            <p className="whitespace-pre-line text-base leading-8 text-ink sm:text-lg">
-              {article.body}
-            </p>
-          </Container>
-        </section>
-      ) : null}
+          {body ? (
+            <section aria-label="Article" className="mt-10 border-t border-line pt-10">
+              <p className="whitespace-pre-line text-base leading-8 text-ink sm:text-lg">
+                {article.body}
+              </p>
+            </section>
+          ) : null}
 
-      {media.length > 0 ? (
-        <section
-          aria-labelledby="news-media-heading"
-          className="border-t border-line bg-white py-10 sm:py-14 lg:py-16"
-        >
-          <Container className="max-w-5xl">
-            <h2
-              id="news-media-heading"
-              className="text-2xl font-semibold tracking-tight text-brand-dark sm:text-3xl"
+          {media.length > 0 ? (
+            <section
+              aria-labelledby="news-media-heading"
+              className="mt-10 border-t border-line pt-10"
             >
-              Related media
-            </h2>
-            <ul role="list" className="mt-8 space-y-6">
-              {media.map((item, index) => (
-                <li key={`${item.display_order}-${item.media_type}-${index}`}>
-                  <NewsMediaItem media={item} />
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
-      ) : null}
-    </article>
+              <h2
+                id="news-media-heading"
+                className="text-2xl font-semibold tracking-tight text-brand-dark sm:text-3xl"
+              >
+                Related media
+              </h2>
+              <ul role="list" className="mt-8 space-y-6">
+                {media.map((item, index) => (
+                  <li key={`${item.display_order}-${item.media_type}-${index}`}>
+                    <NewsMediaItem media={item} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </article>
+      </Container>
+    </InnerPageLayout>
   );
 }
+

@@ -60,6 +60,8 @@ export interface HeroSlide {
   image_alt: string;
   button_label: string;
   button_url: string;
+  /** Optional video URL for hero background (MP4/WebM). */
+  video?: string;
 }
 
 export type ContentLayoutType =
@@ -69,12 +71,23 @@ export type ContentLayoutType =
   | "IMAGE_RIGHT"
   | "TEXT_ONLY";
 
+export interface ContentSectionImage {
+  image: string;
+  image_alt: string;
+  caption: string;
+  display_order: number;
+}
+
 /** `ContentSectionSerializer`. */
 export interface ContentSection {
   heading: string;
   body: string;
+  /** First image URL for backward compatibility. */
   image: string | null;
+  /** First image alt text for backward compatibility. */
   image_alt: string;
+  /** Ordered images for the section (new). */
+  images?: ContentSectionImage[];
   layout_type: ContentLayoutType;
   display_order: number;
 }
@@ -254,6 +267,8 @@ export interface JobOpeningList {
   department: string;
   employment_type: EmploymentType;
   location: string;
+  /** Description excerpt sourced from the job's full description. */
+  summary: string;
   closing_date: string | null;
   published_at: string | null;
 }

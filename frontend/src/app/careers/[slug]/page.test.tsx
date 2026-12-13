@@ -26,6 +26,7 @@ const career: JobOpeningDetail = {
   department: "Engineering",
   employment_type: "FULL_TIME",
   location: "Addis Ababa",
+  summary: "Verified role summary.",
   closing_date: "2026-12-31",
   published_at: null,
   description: "Verified role description.",
@@ -53,7 +54,7 @@ describe("career detail route", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders verified job fields and requirements without inventing an application action", async () => {
+  it("renders verified job fields, requirements and the vacancy application form", async () => {
     const markup = await renderPage();
 
     expect(markup).toContain("<h1");
@@ -64,8 +65,10 @@ describe("career detail route", () => {
     expect(markup).toContain("31 December 2026");
     expect(markup).toContain("Verified role description.");
     expect(markup).toContain("Verified role requirements.");
-    expect(markup).not.toContain("<form");
-    expect(markup).not.toContain("Apply now");
+    expect(markup).toContain("<form");
+    expect(markup).toContain("Apply for this Role");
+    expect(markup).toContain('name="job_opening_slug"');
+    expect(markup).toContain('value="civil-engineer"');
     expect(mocks.getCareer).toHaveBeenCalledWith("civil-engineer");
   });
 
@@ -84,7 +87,7 @@ describe("career detail route", () => {
     expect(markup).toContain("Civil Engineer");
     expect(markup).not.toContain("Department");
     expect(markup).not.toContain("Employment type");
-    expect(markup).not.toContain("Location");
+    expect(markup).not.toContain("Location</dt>");
     expect(markup).not.toContain("Closing date");
     expect(markup).not.toContain("Role description");
     expect(markup).not.toContain("Requirements");

@@ -1,21 +1,12 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { HeroSlide, SiteProfile } from "@/lib/api/types";
 
-import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-
-function GoldRule() {
-  return (
-    <span
-      aria-hidden="true"
-      className="block h-1 w-20 rounded-full bg-brand-gold"
-    />
-  );
-}
 
 function getSafeCtaHref(value: string): string | null {
   const href = value.trim();
@@ -25,22 +16,15 @@ function getSafeCtaHref(value: string): string | null {
 
   try {
     const url = new URL(href);
-    return url.hostname && ["http:", "https:"].includes(url.protocol)
-      ? href
-      : null;
+    return url.hostname && ["http:", "https:"].includes(url.protocol) ? href : null;
   } catch {
     return null;
   }
 }
 
-function ArrowIcon({ direction }: { direction: "prev" | "next" }) {
+function ArrowIcon({ direction, className = "h-5 w-5" }: { direction: "prev" | "next"; className?: string }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      className="h-5 w-5"
-    >
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
       <path
         d={direction === "prev" ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"}
         stroke="currentColor"
@@ -52,75 +36,37 @@ function ArrowIcon({ direction }: { direction: "prev" | "next" }) {
   );
 }
 
-function SlideControls({
-  count,
-  activeIndex,
-  onPrevious,
-  onNext,
-  onSelect,
+const PRIMARY_CTA_CLASSES =
+  "group inline-flex items-center gap-2 rounded-full bg-[#D9A826] px-7 py-3.5 text-sm font-semibold text-[#112A1E] shadow-[0_12px_32px_rgba(0,0,0,0.22)] transition-colors duration-200 hover:bg-[#e4b535] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent motion-reduce:transition-none";
+
+const SECONDARY_CTA_CLASSES =
+  "group inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-colors duration-200 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent motion-reduce:transition-none";
+
+function HeroAction({
+  href,
+  variant,
+  children,
 }: {
-  count: number;
-  activeIndex: number;
-  onPrevious: () => void;
-  onNext: () => void;
-  onSelect: (index: number) => void;
+  href: string;
+  variant: "primary" | "secondary";
+  children: ReactNode;
 }) {
+  const classes = variant === "primary" ? PRIMARY_CTA_CLASSES : SECONDARY_CTA_CLASSES;
+  const isExternal = /^https?:\/\//i.test(href);
+
+  if (isExternal) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+        {children}
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    );
+  }
+
   return (
-    <>
-      <div className="pointer-events-none absolute inset-x-0 bottom-20 z-20 flex items-center justify-between px-4 sm:inset-y-0 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-6 lg:px-8">
-        <button
-          type="button"
-          onClick={onPrevious}
-          aria-label="Previous slide"
-          className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 bg-brand-dark/35 text-white backdrop-blur-sm transition-colors duration-200 hover:border-brand-gold/70 hover:bg-brand-dark/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark motion-reduce:transition-none sm:h-11 sm:w-11 lg:h-12 lg:w-12"
-        >
-          <ArrowIcon direction="prev" />
-        </button>
-
-        <button
-          type="button"
-          onClick={onNext}
-          aria-label="Next slide"
-          className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 bg-brand-dark/35 text-white backdrop-blur-sm transition-colors duration-200 hover:border-brand-gold/70 hover:bg-brand-dark/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark motion-reduce:transition-none sm:h-11 sm:w-11 lg:h-12 lg:w-12"
-        >
-          <ArrowIcon direction="next" />
-        </button>
-      </div>
-
-      <div className="absolute inset-x-0 bottom-5 z-20 sm:bottom-7">
-        <Container>
-          <div
-            role="group"
-            aria-label="Select a slide"
-            className="flex max-w-full items-center justify-center gap-1 overflow-x-auto sm:justify-start"
-          >
-            {Array.from({ length: count }, (_, index) => {
-              const isActive = index === activeIndex;
-
-              return (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={() => onSelect(index)}
-                  aria-label={`Go to slide ${index + 1}`}
-                  aria-current={isActive ? "true" : undefined}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 motion-reduce:transition-none ${
-                      isActive
-                        ? "w-10 bg-brand-gold"
-                        : "w-4 bg-white/45 hover:bg-white/80"
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </Container>
-      </div>
-    </>
+    <Link href={href} className={classes}>
+      {children}
+    </Link>
   );
 }
 
@@ -142,31 +88,29 @@ function BrandFallback({ siteProfile }: { siteProfile: SiteProfile | null }) {
     <section
       aria-label={heading ? undefined : "Featured highlights"}
       aria-labelledby={heading ? "hero-fallback-heading" : undefined}
-      className="relative isolate w-full overflow-hidden bg-brand-dark text-white"
+      className="relative isolate flex min-h-screen h-screen w-full flex-col overflow-hidden bg-brand-dark text-white"
     >
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(201,162,39,0.20),transparent_42%),linear-gradient(135deg,#1b4d3e_0%,#15392f_72%)]"
       />
 
-      <Container className="relative z-10 flex min-h-[calc(100svh-var(--header-height))] flex-col justify-center py-20 sm:py-24 lg:min-h-[calc(100svh-var(--header-height))] lg:py-28">
-        <div className="max-w-3xl lg:max-w-4xl">
-          <GoldRule />
+      <Container className="relative z-10 flex h-full flex-col justify-center pb-28 pt-28 sm:pt-32">
+        <div className="max-w-2xl lg:max-w-3xl">
+          <span aria-hidden="true" className="mb-6 block h-1 w-16 rounded-full bg-brand-gold" />
           {heading ? (
             <h1
               id="hero-fallback-heading"
-              className="mt-6 max-w-4xl text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:text-6xl xl:text-7xl"
+              className="max-w-2xl text-balance text-4xl font-bold leading-[1.1] tracking-[-0.025em] sm:text-5xl lg:text-[58px]"
             >
               {heading}
             </h1>
           ) : null}
           {tagline && tagline !== heading ? (
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-brand-gold sm:text-xl">
-              {tagline}
-            </p>
+            <p className="mt-5 max-w-[54ch] text-sm text-brand-gold sm:text-base">{tagline}</p>
           ) : null}
           {description ? (
-            <p className="mt-5 max-w-2xl text-base leading-8 text-white/80 sm:text-lg">
+            <p className="mt-6 max-w-[54ch] text-sm leading-relaxed text-white/85 sm:text-base lg:text-[17px]">
               {description}
             </p>
           ) : null}
@@ -177,10 +121,44 @@ function BrandFallback({ siteProfile }: { siteProfile: SiteProfile | null }) {
 }
 
 /**
- * Full-screen, image-led homepage hero with autoplay and text animations.
- * Fills the remaining viewport height beneath the header.
- * Uses real Django homepage API data. No invented content.
+ * Full-bleed, image-led homepage hero.
+ * The fixed header overlays the top of this section. Hero copy auto-fades
+ * after 4.5s so the image and navigation remain unobstructed.
  */
+function FadingHeroCopy({
+  revealKey,
+  children,
+}: {
+  revealKey: number;
+  children: ReactNode;
+}) {
+  const [visible, setVisible] = useState(true);
+  const [nonce, setNonce] = useState(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(false), 4500);
+    return () => clearTimeout(timer);
+  }, [revealKey, nonce]);
+
+  return (
+    <div
+      className={`transition-all duration-1000 ease-out ${
+        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"
+      }`}
+      onMouseEnter={() => {
+        setVisible(true);
+        setNonce((n) => n + 1);
+      }}
+      onFocusCapture={() => {
+        setVisible(true);
+        setNonce((n) => n + 1);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function HeroSlider({
   slides,
   siteProfile,
@@ -192,8 +170,8 @@ export function HeroSlider({
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const autoplayRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
-  // Autoplay logic - 6 seconds interval
   const startAutoplay = useCallback(() => {
     if (slides.length <= 1) return;
     if (autoplayRef.current) return;
@@ -217,38 +195,33 @@ export function HeroSlider({
     return stopAutoplay;
   }, [startAutoplay, stopAutoplay]);
 
-  // Pause autoplay on hover, focus, and when tab is hidden
   useEffect(() => {
     const handleVisibilityChange = () => {
       setIsPaused(document.hidden);
     };
-
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, []);
 
-  function goToPrevious() {
-    stopAutoplay();
-    setActiveIndex((current) => (current - 1 + slides.length) % slides.length);
-    startAutoplay();
-  }
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
 
-  function goToNext() {
-    stopAutoplay();
-    setActiveIndex((current) => (current + 1) % slides.length);
-    startAutoplay();
-  }
+    const handleEnter = () => setIsPaused(true);
+    const handleLeave = () => setIsPaused(false);
 
-  function goToSlide(index: number) {
-    stopAutoplay();
-    setActiveIndex(index);
-    startAutoplay();
-  }
+    hero.addEventListener("mouseenter", handleEnter);
+    hero.addEventListener("mouseleave", handleLeave);
+    hero.addEventListener("focusin", handleEnter);
+    hero.addEventListener("focusout", handleLeave);
 
-  const handleMouseEnter = () => setIsPaused(true);
-  const handleMouseLeave = () => setIsPaused(false);
-  const handleFocus = () => setIsPaused(true);
-  const handleBlur = () => setIsPaused(false);
+    return () => {
+      hero.removeEventListener("mouseenter", handleEnter);
+      hero.removeEventListener("mouseleave", handleLeave);
+      hero.removeEventListener("focusin", handleEnter);
+      hero.removeEventListener("focusout", handleLeave);
+    };
+  }, []);
 
   if (slides.length === 0) {
     return <BrandFallback siteProfile={siteProfile} />;
@@ -261,25 +234,41 @@ export function HeroSlider({
   const hasSubheading = slide.subheading.trim().length > 0;
   const ctaLabel = slide.button_label.trim();
   const ctaHref = getSafeCtaHref(slide.button_url);
+  const videoUrl = (slide as unknown as { video?: string }).video?.trim();
+  const useVideo = Boolean(videoUrl && videoUrl.length > 0);
 
   return (
     <section
+      ref={heroRef}
       aria-label="Featured highlights"
       aria-roledescription="carousel"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onFocus={handleFocus}
-      onBlur={handleBlur}
-      className="relative isolate w-full overflow-hidden bg-brand-dark text-white"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
+      className="relative isolate flex min-h-screen h-screen w-full flex-col overflow-hidden bg-brand-dark text-white"
     >
-      {hasImage ? (
+      {/* Background media: video or image */}
+      {hasImage && useVideo && videoUrl ? (
+        <video
+          key={slide.id}
+          src={videoUrl}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="hero-ken-burns h-full w-full object-cover object-center"
+          onError={() => setFailedImageUrl(videoUrl || "")}
+        />
+      ) : hasImage ? (
         <Image
+          key={slide.id}
           src={imageUrl}
           alt={slide.image_alt}
           fill
           sizes="100vw"
           preload={safeIndex === 0}
-          className="object-cover object-center transition-opacity duration-700 ease-in-out"
+          className="hero-ken-burns object-cover object-center"
           onError={() => setFailedImageUrl(imageUrl)}
         />
       ) : (
@@ -289,81 +278,63 @@ export function HeroSlider({
         />
       )}
 
+      {/* Subtle top gradient for white nav legibility at page top */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-brand-dark/95 via-brand-dark/60 to-brand-dark/15 sm:bg-gradient-to-r sm:from-brand-dark/95 sm:via-brand-dark/65 sm:to-brand-dark/15"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-brand-dark/85 via-brand-dark/30 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/10 to-transparent"
       />
 
-      <Container className="relative z-10 flex min-h-[calc(100svh-var(--header-height))] flex-col justify-center py-20 lg:min-h-[calc(100svh-var(--header-height))] lg:py-24">
-        <div
-          role="group"
-          aria-roledescription="slide"
-          aria-label={`Slide ${safeIndex + 1} of ${slides.length}`}
-          className="max-w-3xl lg:max-w-4xl"
-        >
-          {/* Text content with CSS keyframe animations that persist using forwards fill mode */}
-          <div
-            key={activeIndex}
-            className="animate-slide-in-forwards"
-            style={{
-              animationDuration: "700ms",
-              animationTimingFunction: "ease-out",
-              animationFillMode: "forwards",
-            } as React.CSSProperties}
-          >
-            <GoldRule />
-            <h1 className="mt-6 max-w-4xl text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:text-6xl xl:text-7xl">
-              {slide.heading}
-            </h1>
+      <Container className="relative z-10 flex h-full flex-col justify-center pb-24 pt-28 sm:pt-32">
+        <div key={safeIndex} className="min-w-0">
+          <FadingHeroCopy revealKey={safeIndex}>
+            <div className="overflow-hidden">
+              <h1
+                className="hero-slide-up max-w-2xl text-balance text-4xl font-bold leading-[1.1] tracking-[-0.025em] text-white sm:text-5xl lg:text-[58px]"
+                style={{ animationDelay: "80ms" }}
+              >
+                {slide.heading}
+              </h1>
+            </div>
 
             {hasSubheading ? (
-              <p className="mt-6 max-w-2xl text-base leading-8 text-white/85 sm:text-lg sm:leading-8 lg:text-xl lg:leading-9 animate-fade-slide-up" style={{
-                animationDuration: "700ms",
-                animationTimingFunction: "ease-out",
-                animationDelay: "100ms",
-                animationFillMode: "forwards",
-              } as React.CSSProperties}>
+              <p
+                className="hero-fade-up mt-6 max-w-[54ch] text-sm leading-relaxed text-white/90 sm:text-base lg:text-[17px]"
+                style={{ animationDelay: "220ms" }}
+              >
                 {slide.subheading}
               </p>
             ) : null}
 
-            {ctaHref && ctaLabel ? (
-              <Button
-                href={ctaHref}
-                variant="gold"
-                className="group mt-9 min-w-40 animate-fade-slide-up"
-                style={{
-                  animationDuration: "700ms",
-                  animationTimingFunction: "ease-out",
-                  animationDelay: "200ms",
-                  animationFillMode: "forwards",
-                } as React.CSSProperties}
-              >
-                {ctaLabel}
-                <ArrowIcon direction="next" />
-              </Button>
-            ) : null}
-          </div>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              {ctaHref && ctaLabel ? (
+                <div className="hero-fade-up" style={{ animationDelay: "340ms" }}>
+                  <HeroAction href={ctaHref} variant="primary">
+                    {ctaLabel}
+                    <ArrowIcon
+                      direction="next"
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+                    />
+                  </HeroAction>
+                </div>
+              ) : null}
+
+              <div className="hero-fade-up" style={{ animationDelay: "420ms" }}>
+                <HeroAction href="/pages/about-us" variant="secondary">
+                  Explore Midroc
+                  <ArrowIcon
+                    direction="next"
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+                  />
+                </HeroAction>
+              </div>
+            </div>
+          </FadingHeroCopy>
         </div>
 
         <p aria-live="polite" aria-atomic="true" className="sr-only">
           Slide {safeIndex + 1} of {slides.length}: {slide.heading}
         </p>
       </Container>
-
-      {slides.length > 1 ? (
-        <SlideControls
-          count={slides.length}
-          activeIndex={safeIndex}
-          onPrevious={goToPrevious}
-          onNext={goToNext}
-          onSelect={goToSlide}
-        />
-      ) : null}
     </section>
   );
 }

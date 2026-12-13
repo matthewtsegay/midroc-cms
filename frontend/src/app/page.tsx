@@ -9,6 +9,7 @@ import { HomeUnavailable } from "@/components/home/HomeUnavailable";
 import type { HomeResponse } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/errors";
 import { getHomePage } from "@/lib/api/home";
+import { getLatestNewsWithMedia } from "@/lib/api/news";
 
 const DEFAULT_RATE_LIMIT_RETRY_MS = 30_000;
 
@@ -43,6 +44,8 @@ export default async function Home() {
     throw error;
   }
 
+  const latestNews = await getLatestNewsWithMedia(4);
+
   return (
     <>
       <HeroSlider
@@ -57,7 +60,7 @@ export default async function Home() {
         projects={home.featured_projects}
       />
       <CoreValuesSection values={home.core_values} />
-      <LatestNewsSection articles={home.latest_news} />
+      <LatestNewsSection articles={latestNews} />
     </>
   );
 }

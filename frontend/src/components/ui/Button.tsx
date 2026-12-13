@@ -5,12 +5,12 @@ type ButtonVariant = "primary" | "gold" | "outline" | "light";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand-primary text-white hover:bg-brand-dark focus-visible:ring-brand-primary",
-  gold: "bg-brand-gold text-brand-dark hover:bg-brand-gold-dark focus-visible:ring-brand-gold",
+    "bg-brand-primary text-white hover:bg-brand-forest-dark focus-visible:ring-brand-gold focus-visible:ring-offset-2",
+  gold: "bg-brand-gold text-brand-dark hover:bg-brand-gold-dark focus-visible:ring-brand-gold focus-visible:ring-offset-2",
   outline:
-    "border border-brand-primary/30 bg-transparent text-brand-primary hover:border-brand-primary hover:bg-brand-primary-soft focus-visible:ring-brand-primary",
+    "border border-brand-primary/30 bg-transparent text-brand-primary hover:border-brand-primary hover:bg-brand-primary-soft hover:text-brand-forest-dark focus-visible:ring-brand-gold focus-visible:ring-offset-2",
   light:
-    "border border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 focus-visible:ring-white",
+    "border border-white/30 bg-white/10 text-white backdrop-blur-sm hover:bg-brand-forest hover:border-brand-forest focus-visible:ring-brand-gold focus-visible:ring-offset-2",
 };
 
 type ButtonProps = {
@@ -23,7 +23,7 @@ type ButtonProps = {
 };
 
 const BASE_CLASSES =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold tracking-wide transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 function isAbsoluteHref(href: string): boolean {
   return /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href);

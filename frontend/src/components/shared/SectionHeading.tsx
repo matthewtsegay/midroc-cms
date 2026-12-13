@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 type SectionHeadingProps = {
   title: ReactNode;
-  description?: string | null;
+  description?: ReactNode | string | null;
   level?: 2 | 3;
   id?: string;
   align?: "left" | "center";
@@ -22,7 +22,7 @@ export function SectionHeading({
       ? "items-center text-center"
       : "items-start text-left";
   const headingClasses =
-    "max-w-3xl font-semibold tracking-[-0.035em] text-brand-dark text-balance text-3xl leading-[1.08] sm:text-4xl lg:text-5xl";
+    "max-w-3xl font-semibold tracking-[-0.03em] text-[#0C1511] text-balance text-3xl leading-[1.12] sm:text-4xl lg:text-[2.75rem]";
 
   return (
     <div className={`flex flex-col gap-4 ${alignment} ${className}`.trim()}>
@@ -36,8 +36,8 @@ export function SectionHeading({
           {title}
         </h2>
       )}
-      {description?.trim() ? (
-        <p className="max-w-2xl text-base leading-7 text-ink-muted sm:text-lg">
+      {description ? (
+        <p className="max-w-2xl text-base leading-7 text-[#3F4743] sm:text-lg sm:leading-8">
           {description}
         </p>
       ) : null}

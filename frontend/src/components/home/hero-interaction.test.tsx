@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* eslint-disable @next/next/no-img-element */
 
-import { act, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,21 +14,12 @@ vi.mock("next/link", () => ({
     href,
     children,
     className,
-    onClick,
   }: {
     href: string;
     children: ReactNode;
     className?: string;
-    onClick?: (event: ReactMouseEvent<HTMLAnchorElement>) => void;
   }) => (
-    <a
-      href={href}
-      className={className}
-      onClick={(event) => {
-        event.preventDefault();
-        onClick?.(event);
-      }}
-    >
+    <a href={href} className={className}>
       {children}
     </a>
   ),
@@ -70,34 +61,14 @@ const slides: HeroSlide[] = [
 let container: HTMLDivElement;
 let root: Root;
 
-function getButton(label: string): HTMLButtonElement {
-  const button = document.querySelector(`button[aria-label="${label}"]`);
-
-  if (!(button instanceof HTMLButtonElement)) {
-    throw new Error(`Button "${label}" was not found.`);
-  }
-
-  return button;
-}
-
 async function renderHero(heroSlides: HeroSlide[]) {
   await act(async () => {
     root.render(<HeroSlider slides={heroSlides} siteProfile={null} />);
   });
 }
 
-async function click(button: HTMLButtonElement) {
-  await act(async () => {
-    button.click();
-  });
-}
-
 beforeAll(() => {
-  (
-    globalThis as typeof globalThis & {
-      IS_REACT_ACT_ENVIRONMENT?: boolean;
-    }
-  ).IS_REACT_ACT_ENVIRONMENT = true;
+  (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 });
 
 beforeEach(() => {
@@ -113,58 +84,32 @@ afterEach(async () => {
   container.remove();
 });
 
-describe("hero carousel interaction", () => {
-  it("moves forward and backward through the API slides", async () => {
+describe("hero interaction", () => {
+  it("renders the active slide content without removed carousel controls", async () => {
     await renderHero(slides);
 
     expect(container.textContent).toContain("First slide");
+    expect(container.textContent).toContain("First subheading");
     expect(container.textContent).not.toContain("Second slide");
-
-    await click(getButton("Next slide"));
-
-    expect(container.textContent).toContain("Second slide");
-    expect(container.textContent).not.toContain("First slide");
-    expect(container.textContent).toContain("Slide 2 of 2: Second slide");
-
-    await click(getButton("Previous slide"));
-
-    expect(container.textContent).toContain("First slide");
-    expect(container.textContent).not.toContain("Second slide");
-  });
-
-  it("supports direct slide selection through the indicators", async () => {
-    await renderHero(slides);
-
-    await click(getButton("Go to slide 2"));
-
-    expect(container.textContent).toContain("Second slide");
-    expect(getButton("Go to slide 2").getAttribute("aria-current")).toBe("true");
-    expect(getButton("Go to slide 1").getAttribute("aria-current")).toBeNull();
-
-    await click(getButton("Go to slide 1"));
-
-    expect(container.textContent).toContain("First slide");
-    expect(getButton("Go to slide 1").getAttribute("aria-current")).toBe("true");
-  });
-
-  it("renders only the active API CTA destination", async () => {
-    await renderHero(slides);
-
-    expect(container.querySelector('a[href="/pages/about-us"]')).not.toBeNull();
-    expect(container.querySelector('a[href="/projects"]')).toBeNull();
-
-    await click(getButton("Next slide"));
-
-    expect(container.querySelector('a[href="/projects"]')).not.toBeNull();
-    expect(container.querySelector('a[href="/pages/about-us"]')).toBeNull();
-  });
-
-  it("does not render carousel controls for a single slide", async () => {
-    await renderHero([slides[0]]);
-
     expect(document.querySelector('button[aria-label="Next slide"]')).toBeNull();
     expect(document.querySelector('button[aria-label="Previous slide"]')).toBeNull();
     expect(document.querySelector('button[aria-label="Go to slide 2"]')).toBeNull();
-    expect(container.textContent).toContain("First slide");
+  });
+
+  it("renders the active API CTA destination and Explore Midroc action", async () => {
+    await renderHero(slides);
+
+    expect(container.querySelector('a[href="/pages/about-us"]')?.textContent).toContain("Discover");
+    expect(container.querySelectorAll('a[href="/pages/about-us"]').length).toBeGreaterThanOrEqual(1);
+    expect(container.textContent).toContain("Explore Midroc");
+    expect(container.querySelector('a[href="/projects"]')).toBeNull();
+  });
+
+  it("keeps hero text wrapper present for timed fade behavior", async () => {
+    await renderHero(slides);
+
+    const wrapper = container.querySelector(".duration-1000.ease-out");
+    expect(wrapper).not.toBeNull();
+    expect(wrapper?.className).toContain("opacity-100");
   });
 });

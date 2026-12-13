@@ -2,7 +2,7 @@ from django.db.models import Prefetch
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 
-from apps.pages.models import ContentPage, ContentSection
+from apps.pages.models import ContentPage, ContentSection, ContentSectionImage
 
 from .serializers import ContentPageDetailSerializer
 
@@ -15,6 +15,12 @@ class ContentPageDetailView(generics.RetrieveAPIView):
             "sections",
             queryset=ContentSection.objects.filter(is_active=True).order_by(
                 "display_order", "pk"
+            ).prefetch_related(
+                Prefetch(
+                    "images",
+                    queryset=ContentSectionImage.objects.order_by("display_order", "pk"),
+                    to_attr="public_images",
+                )
             ),
             to_attr="public_sections",
         )

@@ -1,5 +1,8 @@
 from datetime import date, datetime, timedelta, timezone
+from tempfile import TemporaryDirectory
 
+from django.core.files.storage import FileSystemStorage
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import resolve, reverse
@@ -7,7 +10,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 from rest_framework.throttling import SimpleRateThrottle
 
-from apps.careers.models import JobOpening
+from apps.careers.models import JobApplication, JobOpening
 
 LIST_PUBLIC_FIELDS = {
     "title",
@@ -15,6 +18,7 @@ LIST_PUBLIC_FIELDS = {
     "department",
     "employment_type",
     "location",
+    "summary",
     "closing_date",
     "published_at",
 }
@@ -28,7 +32,6 @@ EXCLUDED_FIELDS = {
     "created_at",
     "updated_by",
     "updated_at",
-    "summary",
     "responsibilities",
     "application_email",
     "application_url",
@@ -92,6 +95,7 @@ class CareersListApiTests(CareersApiTestCase):
         job = response.data["results"][0]
         self.assertEqual(set(job.keys()), LIST_PUBLIC_FIELDS)
         self.assertEqual(job["slug"], "open-job")
+        self.assertEqual(job["summary"], "Open Job description")
         self.assertNotIn("description", job)
         self.assertNotIn("requirements", job)
         for field in EXCLUDED_FIELDS:
@@ -383,6 +387,10 @@ class CareersApiUrlTests(CareersApiTestCase):
             reverse("careers_api:job-opening-detail", kwargs={"slug": "open-job"}),
             "/api/v1/careers/open-job/",
         )
+        self.assertEqual(
+            reverse("careers_api:job-application-create"),
+            "/api/v1/careers/applications/",
+        )
 
     def test_existing_and_careers_routes_resolve(self):
         paths = [
@@ -399,9 +407,218 @@ class CareersApiUrlTests(CareersApiTestCase):
             "/api/v1/news/latest-news/",
             "/api/v1/videos/",
             "/api/v1/careers/",
+            "/api/v1/careers/applications/",
             "/api/v1/careers/open-job/",
         ]
 
         for path in paths:
             with self.subTest(path=path):
                 self.assertIsNotNone(resolve(path).func)
+
+
+PDF_BYTES = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< >>\n%%EOF\n"
+
+
+def make_pdf(
+    name="cv.pdf",
+    content_type="application/pdf",
+    content=PDF_BYTES,
+):
+    return SimpleUploadedFile(name, content, content_type=content_type)
+
+
+def application_payload(**overrides):
+    payload = {
+        "full_name": "Hanna Bekele",
+        "email": "Hanna.Bekele@Example.com",
+        "phone": "+251 911 234 567",
+        "location": "Addis Ababa, Ethiopia",
+        "current_role": "Civil Engineer",
+        "years_of_experience": 5,
+        "linkedin_url": "https://www.linkedin.com/in/hanna-bekele",
+        "cv": make_pdf(),
+    }
+    payload.update(overrides)
+    return payload
+
+
+class JobApplicationApiTests(CareersApiTestCase):
+    def setUp(self):
+        super().setUp()
+        self._private_dir = TemporaryDirectory()
+        self.addCleanup(self._private_dir.cleanup)
+        self._cv_field = JobApplication._meta.get_field("cv")
+        self._original_cv_storage = self._cv_field.storage
+        self._cv_field.storage = FileSystemStorage(location=self._private_dir.name)
+        self.addCleanup(
+            setattr, self._cv_field, "storage", self._original_cv_storage
+        )
+
+    def post_application(self, **overrides):
+        return self.client.post(
+            "/api/v1/careers/applications/",
+            application_payload(**overrides),
+            format="multipart",
+        )
+
+    def test_talent_roster_submission_is_created_and_acknowledged(self):
+        response = self.post_application()
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(set(response.data.keys()), {"id", "status", "created_at"})
+        self.assertEqual(response.data["status"], JobApplication.Status.NEW)
+
+        application = JobApplication.objects.get(pk=response.data["id"])
+        self.assertIsNone(application.job_opening)
+        self.assertEqual(application.email, "hanna.bekele@example.com")
+        self.assertEqual(application.phone, "+251911234567")
+        self.assertTrue(application.cv.name.startswith("careers/applications/"))
+        self.assertTrue(application.cv.name.endswith(".pdf"))
+        self.assertTrue(self._cv_field.storage.exists(application.cv.name))
+
+    def test_vacancy_application_links_the_open_job(self):
+        job = create_job("Open Job", "open-job")
+
+        response = self.post_application(job_opening_slug=job.slug)
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        application = JobApplication.objects.get(pk=response.data["id"])
+        self.assertEqual(application.job_opening, job)
+
+    def test_closed_or_unknown_vacancy_is_rejected(self):
+        closed = create_job(
+            "Closed Job", "closed-job", status_value=JobOpening.Status.CLOSED
+        )
+
+        for slug in (closed.slug, "missing-job"):
+            with self.subTest(slug=slug):
+                response = self.post_application(job_opening_slug=slug)
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("job_opening_slug", response.data)
+                self.assertEqual(JobApplication.objects.count(), 0)
+
+    def test_duplicate_vacancy_application_is_rejected(self):
+        job = create_job("Open Job", "open-job")
+
+        first = self.post_application(job_opening_slug=job.slug)
+        second = self.post_application(
+            job_opening_slug=job.slug, email="HANNA.BEKELE@example.com"
+        )
+
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("email", second.data)
+        self.assertEqual(JobApplication.objects.count(), 1)
+
+    def test_same_email_may_apply_to_different_vacancies(self):
+        first_job = create_job("First Job", "first-job")
+        second_job = create_job("Second Job", "second-job")
+
+        first = self.post_application(job_opening_slug=first_job.slug)
+        second = self.post_application(job_opening_slug=second_job.slug)
+
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(second.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(JobApplication.objects.count(), 2)
+
+    def test_duplicate_talent_roster_submission_is_rejected(self):
+        first = self.post_application()
+        second = self.post_application(email="hanna.bekele@example.com")
+
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(second.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("email", second.data)
+        self.assertEqual(JobApplication.objects.count(), 1)
+
+    def test_talent_roster_and_vacancy_application_are_independent(self):
+        job = create_job("Open Job", "open-job")
+
+        roster = self.post_application()
+        vacancy = self.post_application(job_opening_slug=job.slug)
+
+        self.assertEqual(roster.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(vacancy.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(JobApplication.objects.count(), 2)
+
+    def test_required_fields_are_validated(self):
+        cases = {
+            "full_name": "",
+            "email": "not-an-email",
+            "phone": "abc",
+            "location": "",
+            "current_role": "",
+            "years_of_experience": 61,
+            "linkedin_url": "ftp://example.com/profile",
+        }
+
+        for field, value in cases.items():
+            with self.subTest(field=field):
+                SimpleRateThrottle.cache.clear()
+                response = self.post_application(**{field: value})
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn(field, response.data)
+                self.assertEqual(JobApplication.objects.count(), 0)
+
+    def test_cv_must_be_a_pdf(self):
+        cases = [
+            {"cv": make_pdf(name="cv.txt", content_type="text/plain")},
+            {
+                "cv": SimpleUploadedFile(
+                    "cv.pdf", b"not a pdf", content_type="application/pdf"
+                )
+            },
+            {},
+        ]
+
+        for payload in cases:
+            with self.subTest(payload=payload):
+                SimpleRateThrottle.cache.clear()
+                data = application_payload()
+                data.pop("cv")
+                data.update(payload)
+                response = self.client.post(
+                    "/api/v1/careers/applications/", data, format="multipart"
+                )
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("cv", response.data)
+                self.assertEqual(JobApplication.objects.count(), 0)
+
+    def test_cv_larger_than_five_megabytes_is_rejected(self):
+        oversized = make_pdf(
+            content=b"%PDF-" + (b"0" * (5 * 1024 * 1024)),
+        )
+
+        response = self.post_application(cv=oversized)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("cv", response.data)
+        self.assertEqual(JobApplication.objects.count(), 0)
+
+    def test_applications_are_not_publicly_readable(self):
+        for method in ("get", "put", "patch", "delete"):
+            with self.subTest(method=method):
+                SimpleRateThrottle.cache.clear()
+                response = getattr(self.client, method)(
+                    "/api/v1/careers/applications/", {}
+                )
+                self.assertEqual(
+                    response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED
+                )
+
+        SimpleRateThrottle.cache.clear()
+        self.assertEqual(
+            self.client.options("/api/v1/careers/applications/").status_code,
+            status.HTTP_200_OK,
+        )
+
+    def test_repeated_submissions_are_throttled(self):
+        for index in range(5):
+            response = self.post_application(email=f"applicant{index}@example.com")
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        throttled = self.post_application(email="applicant5@example.com")
+
+        self.assertEqual(
+            throttled.status_code, status.HTTP_429_TOO_MANY_REQUESTS
+        )
+        self.assertEqual(JobApplication.objects.count(), 5)

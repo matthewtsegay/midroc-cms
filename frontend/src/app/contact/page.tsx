@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { InnerPageLayout } from "@/components/layout/InnerPageLayout";
 import { Container } from "@/components/ui/Container";
 import { resolveChannelTarget } from "@/components/layout/Footer";
 import { getAllOfficeLocations } from "@/lib/api/contact";
@@ -12,19 +13,18 @@ export default async function ContactPage() {
   const offices = await getAllOfficeLocations();
 
   return (
-    <article className="flex-1">
-      <header className="border-b border-line bg-white">
-        <Container className="py-12 sm:py-16">
-          <h1 className="text-4xl font-semibold leading-tight tracking-tight text-brand-dark sm:text-5xl">
-            Contact
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-muted">
+    <InnerPageLayout
+      title="Contact Us"
+      parentCategory="Company"
+      subtitle="Reach our offices and public contact channels for inquiries and support."
+    >
+      <Container>
+        <div className="mb-8 rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:rounded-3xl sm:p-10">
+          <p className="max-w-2xl text-lg leading-8 text-ink-muted">
             Office locations and public contact channels.
           </p>
-        </Container>
-      </header>
+        </div>
 
-      <Container className="py-10 sm:py-14 lg:py-16">
         {offices.length > 0 ? (
           <ul role="list" className="grid gap-6 lg:grid-cols-2">
             {offices.map((office, index) => {
@@ -39,7 +39,7 @@ export default async function ContactPage() {
               return (
                 <li
                   key={`${office.name}-${index}`}
-                  className="rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8"
+                  className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:rounded-3xl sm:p-10"
                 >
                   <section aria-labelledby={`office-heading-${index}`}>
                     <h2
@@ -101,11 +101,11 @@ export default async function ContactPage() {
             })}
           </ul>
         ) : (
-          <p className="rounded-xl border border-line bg-white p-8 text-ink-muted">
+          <p className="rounded-2xl border border-neutral-200/80 bg-white p-6 text-ink-muted shadow-xs sm:rounded-3xl sm:p-10">
             No office locations are available.
           </p>
         )}
       </Container>
-    </article>
+    </InnerPageLayout>
   );
 }

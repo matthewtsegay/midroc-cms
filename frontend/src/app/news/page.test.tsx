@@ -80,13 +80,12 @@ describe("news listing route", () => {
     vi.clearAllMocks();
   });
 
-  it("renders text-only news items with real detail links", async () => {
+  it("renders news items with real detail links", async () => {
     const markup = await renderListing();
 
     expect(markup).toContain("<h1");
     expect(markup).toContain("News &amp; Media");
     expect(markup).toContain("Regional forum");
-    expect(markup).toContain("A verified event summary.");
     expect(markup).toContain('href="/news/regional-forum"');
     expect(markup).not.toContain("<img");
     expect(mocks.getNews).toHaveBeenCalledWith({});

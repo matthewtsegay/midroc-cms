@@ -8,22 +8,22 @@ import type { NavigationItem } from "@/lib/api/types";
 import { normalizeNavigationItems, resolveNavigationTarget } from "./navigation-links";
 
 const TOP_LEVEL_LINK_CLASSES =
-  "flex min-h-12 w-full items-center break-words rounded-lg px-3 py-2.5 pr-12 text-base font-semibold text-brand-dark transition-colors hover:bg-brand-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2";
+  "flex min-h-12 w-full items-center break-words rounded-lg px-3 py-2.5 pr-12 text-base font-semibold text-[#143D29] transition-colors hover:bg-[#143D29] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2C94C] focus-visible:ring-offset-2";
 
 const TOP_LEVEL_LABEL_CLASSES =
   "flex min-h-12 items-center break-words px-3 py-2.5 pr-12 text-base font-semibold text-ink-muted";
 
 const NESTED_LINK_CLASSES =
-  "flex min-h-11 w-full items-center break-words rounded-lg px-3 py-2 pr-12 text-sm text-ink transition-colors hover:bg-brand-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2";
+  "flex min-h-11 w-full items-center break-words rounded-lg px-3 py-2 pr-12 text-sm text-[#143D29] transition-colors hover:bg-[#143D29] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2C94C] focus-visible:ring-offset-2";
 
 const NESTED_LABEL_CLASSES =
   "flex min-h-11 items-center break-words px-3 py-2 pr-12 text-sm text-ink-muted";
 
 const NESTED_SUMMARY_CLASSES =
-  "flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-2 break-words rounded-lg px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-brand-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden";
+  "flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-2 break-words rounded-lg px-3 py-2 text-sm font-medium text-[#143D29] transition-colors hover:bg-[#143D29] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2C94C] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden";
 
 const SUBMENU_TOGGLE_CLASSES =
-  "absolute right-1 top-0 inline-flex h-11 w-10 shrink-0 cursor-pointer list-none items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-brand-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden";
+  "absolute right-1 top-0 inline-flex h-11 w-10 shrink-0 cursor-pointer list-none items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-[#143D29] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2C94C] focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden";
 
 function MobileChevron() {
   return (
@@ -92,7 +92,7 @@ function MobileNavItem({
         <li>
           <details className="group">
             <summary className={NESTED_SUMMARY_CLASSES}>
-              <span className="min-w-0 text-ink-muted">{item.title}</span>
+              <span className="min-w-0 text-[#143D29]">{item.title}</span>
               <MobileChevron />
             </summary>
             <MobileNavList
@@ -205,7 +205,16 @@ function MobileNavItem({
  * Uses a native modal `<dialog>` so Escape handling, focus containment, and
  * focus restoration to the trigger are provided by the browser.
  */
-export function MobileMenu({ items }: { items: NavigationItem[] }) {
+export function MobileMenu({
+  items,
+  transparent = false,
+  onOpenChange,
+}: {
+  items: NavigationItem[];
+  /** Use light glass styling for the trigger while the header overlays a hero. */
+  transparent?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -221,6 +230,7 @@ export function MobileMenu({ items }: { items: NavigationItem[] }) {
 
     dialog.showModal();
     setOpen(true);
+    onOpenChange?.(true);
   }
 
   function closeMenu() {
@@ -231,6 +241,7 @@ export function MobileMenu({ items }: { items: NavigationItem[] }) {
     }
 
     setOpen(false);
+    onOpenChange?.(false);
   }
 
   useEffect(() => {
@@ -265,6 +276,7 @@ export function MobileMenu({ items }: { items: NavigationItem[] }) {
         dialog.close();
       }
       setOpen(false);
+      onOpenChange?.(false);
     }
 
     desktopQuery.addEventListener("change", handleDesktopChange);
@@ -272,7 +284,7 @@ export function MobileMenu({ items }: { items: NavigationItem[] }) {
     return () => {
       desktopQuery.removeEventListener("change", handleDesktopChange);
     };
-  }, []);
+  }, [onOpenChange]);
 
   if (navItems.length === 0) {
     return null;
@@ -287,7 +299,11 @@ export function MobileMenu({ items }: { items: NavigationItem[] }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line bg-surface-raised text-brand-dark transition-colors hover:bg-brand-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 xl:hidden"
+        className={`inline-flex h-11 w-11 items-center justify-center rounded-md border transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2C94C] focus-visible:ring-offset-2 xl:hidden ${
+          transparent
+            ? "border-white/25 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 focus-visible:ring-offset-transparent"
+            : "border-line bg-surface-raised text-[#143D29] hover:bg-[#E7F4ED]"
+        }`}
       >
         <svg
           aria-hidden="true"
@@ -309,7 +325,10 @@ export function MobileMenu({ items }: { items: NavigationItem[] }) {
         ref={dialogRef}
         id="mobile-menu"
         aria-labelledby="mobile-menu-title"
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false);
+          onOpenChange?.(false);
+        }}
         onCancel={(event) => {
           event.preventDefault();
           closeMenu();
@@ -325,13 +344,13 @@ export function MobileMenu({ items }: { items: NavigationItem[] }) {
             closeMenu();
           }
         }}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-brand-dark/60 xl:hidden"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-black/50 xl:hidden"
       >
-        <div className="ml-auto flex h-full w-[min(24rem,90vw)] flex-col overflow-x-hidden border-l border-white/20 bg-surface-raised shadow-2xl">
-          <div className="flex items-center justify-between border-b border-white/15 bg-brand-dark px-4 py-3">
+        <div className="ml-auto flex h-full w-[min(24rem,90vw)] flex-col overflow-x-hidden border-l border-line/70 bg-white shadow-2xl">
+          <div className="flex items-center justify-between border-b border-line/70 bg-white px-4 py-3">
             <h2
               id="mobile-menu-title"
-              className="text-xs font-semibold uppercase tracking-[0.2em] text-white"
+              className="text-xs font-semibold uppercase tracking-[0.2em] text-[#143D29]"
             >
               Menu
             </h2>
@@ -339,7 +358,7 @@ export function MobileMenu({ items }: { items: NavigationItem[] }) {
               ref={closeButtonRef}
               type="button"
               onClick={closeMenu}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-white/25 text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line text-[#143D29] transition-colors hover:bg-[#E7F4ED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2C94C] focus-visible:ring-offset-2 focus-visible:ring-offset-white"
             >
               <svg
                 aria-hidden="true"

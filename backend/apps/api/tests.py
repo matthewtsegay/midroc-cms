@@ -90,6 +90,7 @@ JOB_FIELDS = {
     "department",
     "employment_type",
     "location",
+    "summary",
     "closing_date",
     "published_at",
 }

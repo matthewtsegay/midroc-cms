@@ -14,6 +14,7 @@ venv/
 # Django
 staticfiles/
 media/
+private_media/
 
 # Next.js
 node_modules/

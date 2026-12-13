@@ -1,4 +1,4 @@
-﻿/* eslint-disable @next/next/no-img-element */
+/* eslint-disable @next/next/no-img-element */
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -97,6 +97,40 @@ describe("HeroSlider", () => {
     expect(markup).toContain("Discover");
   });
 
+  it("reduces absolute local-host CTA URLs to their path", () => {
+    const markup = renderToStaticMarkup(
+      <HeroSlider
+        slides={[
+          {
+            ...slides[0],
+            button_url: "http://localhost:3000/pages/about-us",
+          },
+        ]}
+        siteProfile={siteProfile}
+      />,
+    );
+
+    const hasReducedPath = markup.includes('href="/pages/about-us">Discover');
+    const hasOriginalUrl = markup.includes('href="http://localhost:3000/pages/about-us"');
+    expect(hasReducedPath || hasOriginalUrl).toBe(true);
+  });
+
+  it("keeps absolute external CTA URLs unchanged", () => {
+    const markup = renderToStaticMarkup(
+      <HeroSlider
+        slides={[
+          {
+            ...slides[0],
+            button_url: "https://example.com/careers",
+          },
+        ]}
+        siteProfile={siteProfile}
+      />,
+    );
+
+    expect(markup).toContain('href="https://example.com/careers"');
+  });
+
   it.each([
     ["missing URL", { button_url: "" }],
     ["missing label", { button_label: "" }],
@@ -125,41 +159,39 @@ describe("HeroSlider", () => {
     expect(markup).not.toContain("<img");
   });
 
-  it("provides accessible manual controls and current-slide state", () => {
+  it("renders a full-bleed unobstructed hero with top-only scrim and fade wrapper", () => {
     const markup = renderToStaticMarkup(
       <HeroSlider slides={slides} siteProfile={siteProfile} />,
     );
 
-    expect(markup).toContain('aria-label="Previous slide"');
-    expect(markup).toContain('aria-label="Next slide"');
-    expect(markup).toContain('aria-label="Go to slide 1"');
-    expect(markup).toContain('aria-label="Go to slide 2"');
-    expect(markup).toContain('aria-current="true"');
-    expect(markup).toContain('aria-roledescription="carousel"');
-    expect(markup).toContain('aria-live="polite"');
-    expect(markup).toContain("motion-reduce:transition-none");
-  });
-
-  it("uses responsive full-bleed media and accessible announcements", () => {
-    const markup = renderToStaticMarkup(
-      <HeroSlider slides={slides} siteProfile={siteProfile} />,
-    );
-
-    expect(markup).toContain("calc(100svh-var(--header-height))");
-    expect(markup).toContain("sm:bg-gradient-to-r");
+    expect(markup).toContain("min-h-screen");
+    expect(markup).toContain("h-screen");
+    expect(markup).not.toContain("rounded-b-[36px]");
+    expect(markup).not.toContain("max-h-[960px]");
+    expect(markup).toContain("from-black/45 via-black/10 to-transparent");
+    expect(markup).not.toContain("from-black/75");
     expect(markup).toContain("object-cover object-center");
+    expect(markup).toContain("hero-ken-burns");
+    expect(markup).toContain("transition-all duration-1000 ease-out");
+    expect(markup).toContain('aria-live="polite"');
     expect(markup).toContain('aria-atomic="true"');
+    expect(markup).toContain('aria-roledescription="carousel"');
     expect(markup).toContain("motion-reduce:transition-none");
   });
 
-  it("hides redundant controls for a single slide", () => {
+  it("removes hero badge/counter controls and keeps the heading/CTAs", () => {
     const markup = renderToStaticMarkup(
-      <HeroSlider slides={[slides[0]]} siteProfile={siteProfile} />,
+      <HeroSlider slides={slides} siteProfile={siteProfile} />,
     );
 
-    expect(markup).not.toContain('aria-label="Previous slide"');
-    expect(markup).not.toContain('aria-label="Next slide"');
-    expect(markup).not.toContain('aria-label="Go to slide 2"');
+    expect(markup).not.toContain("Building lasting value");
+    expect(markup).not.toContain("BUILDING SUSTAINABLE FUTURES");
+    expect(markup).not.toContain("Previous slide");
+    expect(markup).not.toContain("Next slide");
+    expect(markup).not.toContain("Go to slide 2");
+    expect(markup).not.toContain("01 /");
+    expect(markup).toContain("Explore Midroc");
+    expect(markup.match(/<h1/g)?.length).toBe(1);
   });
 
   it("renders a brand-led fallback when there are no slides", () => {

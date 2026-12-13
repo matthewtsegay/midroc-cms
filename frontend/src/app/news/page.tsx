@@ -1,11 +1,10 @@
-import {
-  NEWS_CONTENT_TYPE_LABELS,
-  NewsCard,
-} from "@/components/shared/NewsCard";
+import { NewsCard } from "@/components/shared/NewsCard";
+import { InnerPageLayout } from "@/components/layout/InnerPageLayout";
 import { Container } from "@/components/ui/Container";
 import { ApiQueryError } from "@/lib/api/query";
 import type { SearchParams } from "@/lib/api/query";
 import { getNews } from "@/lib/api/news";
+import { NEWS_CONTENT_TYPE_LABELS } from "@/lib/news-display";
 import type {
   NewsArticleList,
   NewsContentType,
@@ -176,7 +175,7 @@ function NewsFilters({
       <form
         method="get"
         action="/news"
-        className="grid gap-4 rounded-xl border border-line bg-white p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.7fr_auto] lg:items-end"
+        className="grid gap-4 rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:rounded-3xl sm:grid-cols-2 sm:p-10 lg:grid-cols-[1fr_1fr_0.7fr_auto] lg:items-end"
       >
         {(["content_type", "ordering", "page_size"] as const).map((key) => {
           const value = singleValue(params[key]);
@@ -196,7 +195,7 @@ function NewsFilters({
             name="published_from"
             type="date"
             defaultValue={singleValue(params.published_from) ?? ""}
-            className="mt-2 min-h-11 w-full rounded-md border border-line px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+            className="mt-2 min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
           />
         </div>
         <div>
@@ -211,7 +210,7 @@ function NewsFilters({
             name="published_to"
             type="date"
             defaultValue={singleValue(params.published_to) ?? ""}
-            className="mt-2 min-h-11 w-full rounded-md border border-line px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+            className="mt-2 min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
           />
         </div>
         <div>
@@ -229,12 +228,12 @@ function NewsFilters({
             max="9999"
             step="1"
             defaultValue={singleValue(params.year) ?? ""}
-            className="mt-2 min-h-11 w-full rounded-md border border-line px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+            className="mt-2 min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
           />
         </div>
         <button
           type="submit"
-          className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand-primary px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-primary px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
         >
           Apply filters
         </button>
@@ -271,24 +270,24 @@ function NewsPagination({
         {hasPrevious ? (
           <Link
             href={newsHref(params, page - 1)}
-            className="inline-flex min-h-11 items-center rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
           >
             Previous
           </Link>
         ) : (
-          <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink-muted">
+          <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-xl border border-line/70 px-4 py-2 text-sm font-semibold text-ink-muted">
             Previous
           </span>
         )}
         {hasNext ? (
           <Link
             href={newsHref(params, page + 1)}
-            className="inline-flex min-h-11 items-center rounded-md bg-brand-primary px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center rounded-xl bg-brand-primary px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
           >
             Next
           </Link>
         ) : (
-          <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink-muted">
+          <span aria-disabled="true" className="inline-flex min-h-11 items-center rounded-xl border border-line/70 px-4 py-2 text-sm font-semibold text-ink-muted">
             Next
           </span>
         )}
@@ -299,24 +298,25 @@ function NewsPagination({
 
 function InvalidNewsFilters() {
   return (
-    <article className="flex-1">
-      <Container className="py-16">
-        <section role="alert" className="mx-auto max-w-3xl rounded-2xl border border-line bg-white p-8">
-          <h1 className="text-3xl font-semibold tracking-tight text-brand-dark">
-            News &amp; Media
-          </h1>
-          <p className="mt-4 leading-7 text-ink-muted">
+    <InnerPageLayout
+      title="News & Media"
+      parentCategory="Media"
+      subtitle="Updates, announcements, and stories from across the MIDROC Investment Group."
+    >
+      <Container>
+        <section role="alert" className="mx-auto max-w-3xl rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sm:rounded-3xl sm:p-10">
+          <p className="leading-7 text-ink-muted">
             One or more news filters are invalid. Clear them and try again.
           </p>
           <Link
             href="/news"
-            className="mt-6 inline-flex min-h-11 items-center rounded-md bg-brand-primary px-4 py-2 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
+            className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-brand-primary px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2"
           >
             Clear filters
           </Link>
         </section>
       </Container>
-    </article>
+    </InnerPageLayout>
   );
 }
 
@@ -338,19 +338,15 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   const pageSize = Number(singleValue(params.page_size) ?? "12");
 
   return (
-    <article className="flex-1">
-      <header className="border-b border-line bg-white">
-        <Container className="py-12 sm:py-16">
-          <h1 className="text-4xl font-semibold leading-tight tracking-tight text-brand-dark sm:text-5xl">
-            News &amp; Media
-          </h1>
-          <p className="mt-4 text-sm text-ink-muted">
-            {response.count} {response.count === 1 ? "story" : "stories"}
-          </p>
-        </Container>
-      </header>
-
-      <Container className="py-10 sm:py-14 lg:py-16">
+    <InnerPageLayout
+      title="News & Media"
+      parentCategory="Media"
+      subtitle="Updates, announcements, and stories from across the MIDROC Investment Group."
+    >
+      <Container>
+        <p className="mb-8 text-sm text-ink-muted">
+          {response.count} {response.count === 1 ? "story" : "stories"}
+        </p>
         <NewsFilters params={params} />
         {response.results.length > 0 ? (
           <ul role="list" className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -364,7 +360,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
             ))}
           </ul>
         ) : (
-          <p className="mt-10 rounded-xl border border-line bg-white p-8 text-ink-muted">
+          <p className="mt-10 rounded-2xl border border-neutral-200/80 bg-white p-6 text-ink-muted shadow-xs sm:rounded-3xl sm:p-10">
             No news or events are available.
           </p>
         )}
@@ -377,6 +373,9 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
           />
         ) : null}
       </Container>
-    </article>
+    </InnerPageLayout>
   );
 }
+
+
+

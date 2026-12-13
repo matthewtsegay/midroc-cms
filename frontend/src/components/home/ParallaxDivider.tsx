@@ -34,7 +34,7 @@ export function ParallaxDivider({
   return (
     <section
       aria-hidden="true"
-      className="relative w-full overflow-hidden h-70 md:h-80"
+      className="relative w-full overflow-hidden h-[260px] sm:h-[300px] md:h-[340px]"
     >
       {/* Desktop: fixed background for parallax effect */}
       <div

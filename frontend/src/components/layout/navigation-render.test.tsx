@@ -1,4 +1,4 @@
-﻿import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -6,7 +6,7 @@ import type { NavigationItem } from "@/lib/api/types";
 
 import { MobileMenu } from "./MobileMenu";
 import { Navbar } from "./Navbar";
-import { SiteHeaderView } from "./SiteHeader";
+import { SiteHeaderView } from "./SiteHeaderView";
 import { TopBar } from "./TopBar";
 
 vi.mock("next/link", () => ({
@@ -301,7 +301,7 @@ describe("site header view", () => {
       children: [],
     };
     const markup = renderToStaticMarkup(
-      <TopBar siteProfile={null} items={[...navigationItems, staffItem]} />,
+      <TopBar items={[...navigationItems, staffItem]} />,
     );
 
     expect(markup).toContain('href="https://staff.example.test/login"');
@@ -310,7 +310,7 @@ describe("site header view", () => {
   });
 
   it("keeps the existing Careers route available when no menu item exists", () => {
-    const markup = renderToStaticMarkup(<TopBar siteProfile={null} items={[]} />);
+    const markup = renderToStaticMarkup(<TopBar items={[]} />);
 
     expect(markup).toContain('href="/careers"');
     expect(markup).toContain("Careers");
@@ -329,7 +329,7 @@ describe("site header view", () => {
       children: [],
     };
     const markup = renderToStaticMarkup(
-      <TopBar siteProfile={null} items={[staffItem]} />,
+      <TopBar items={[staffItem]} />,
     );
 
     expect(markup).toContain('aria-label="Utility"');

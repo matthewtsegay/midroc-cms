@@ -1,26 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8f9f7;
-  --foreground: #1a1a1a;
+  --background: #F8F9F7;
+  --foreground: #1f2937;
 
-  --brand-primary: #1b4d3e;
+  /* Brand greens (Pine/Forest/Deep Emerald) */
+  --brand-leafy: #1d734c; /* Pine Green: utility accents */
+  --brand-primary: #1d734c; /* Pine Green: primary buttons/brand */
+  --brand-primary-hover: #1c6b48; /* Darker pine hover */
   --brand-dark: #165341;
   --brand-navy: #15392f;
-  --brand-forest: #165341;
+  --brand-forest: #1d734c; /* Pine Green */
+  --brand-forest-dark: #1c6b48; /* Darker pine for hover/depth */
+
   --brand-gold: #c9a227;
   --brand-gold-dark: #b89320;
-  --brand-primary-soft: #e7efec;
-  --brand-gold-soft: #f6efd8;
-  --brand-footer-main: #165341;
-  --brand-footer-card: #1b4d3e;
-  --brand-footer-strip: #15392f;
+  --brand-primary-soft: #edf6f2;
+  --brand-gold-soft: #f8f3e3;
 
-  --surface: #f8f9f7;
+  /* Footer */
+  --brand-footer-main: #1d734c;
+  --brand-footer-card: #186342;
+  --brand-footer-strip: #155c3f;
+
+  --surface: #f6f7f9;
   --surface-raised: #ffffff;
-  --ink: #1a1a1a;
-  --ink-muted: #6b7280;
-  --line: #e5e7eb;
+  --ink: #1f2937;
+  --ink-muted: #667085;
+  --line: #e7e9ee;
 
   --header-height: 120px;
 }
@@ -30,9 +37,12 @@
   --color-foreground: var(--foreground);
 
   --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
   --color-brand-dark: var(--brand-dark);
   --color-brand-navy: var(--brand-navy);
+  --color-brand-leafy: var(--brand-leafy);
   --color-brand-forest: var(--brand-forest);
+  --color-brand-forest-dark: var(--brand-forest-dark);
   --color-brand-gold: var(--brand-gold);
   --color-brand-gold-dark: var(--brand-gold-dark);
   --color-brand-primary-soft: var(--brand-primary-soft);
@@ -61,6 +71,11 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
+  line-height: 1.65;
+}
+
+p {
+  line-height: 1.75;
 }
 
 ::selection {
@@ -101,6 +116,81 @@ body {
   animation-name: fade-slide-up;
   animation-fill-mode: forwards;
   opacity: 0;
+}
+
+/* Hero editorial entrance: one animated heading block plus staggered supporting content */
+@keyframes hero-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(38px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-slide-up {
+  animation: hero-slide-up 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-fade-up {
+  animation: hero-fade-up 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Slow, cinematic settle for the active hero image */
+@keyframes hero-image-zoom {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hero-image-zoom {
+  animation: hero-image-zoom 7000ms ease-out both;
+}
+
+/* Ken Burns animation for active hero image */
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(1%, 1%, 0);
+  }
+}
+
+.hero-ken-burns {
+  animation: heroKenBurns 9s ease-in-out alternate infinite;
+}
+
+/* Hero text timed fade-out (5.5s) */
+@keyframes hero-text-fade-out {
+  0%, 70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.hero-text-fade {
+  animation: hero-text-fade-out 5500ms ease-out forwards;
 }
 
 /* Slogan banner animation - text enters from left and right */
