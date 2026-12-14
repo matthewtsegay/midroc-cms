@@ -6,7 +6,7 @@ export {
   getPrimaryOfficeLocation,
 } from "./contact";
 export { getCareer, getCareers } from "./careers";
-export { getAwards, getSisterCompanies, getSisterCompany } from "./company";
+export { getAwards, getCoreValues, getSisterCompanies, getSisterCompany } from "./company";
 export { getApiBaseUrl } from "./env";
 export { ApiError } from "./errors";
 export type { ApiErrorCategory } from "./errors";

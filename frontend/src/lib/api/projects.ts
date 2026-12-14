@@ -8,6 +8,7 @@ import {
   dateValue,
   encodeSlug,
   oneOf,
+  oneOfCaseInsensitive,
   paginationSchema,
   requiredText,
   serializeAllowedQuery,
@@ -38,7 +39,7 @@ const PROJECT_ORDERING = [
 
 const PROJECT_LIST_QUERY: QuerySchema = {
   category: (parameter, value) => requiredText(parameter, value),
-  status: (parameter, value) => oneOf(parameter, value, PROJECT_STATUSES),
+  status: (parameter, value) => oneOfCaseInsensitive(parameter, value, PROJECT_STATUSES),
   featured: booleanValue,
   published_from: dateValue,
   published_to: dateValue,

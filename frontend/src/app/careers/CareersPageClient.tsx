@@ -19,14 +19,10 @@ const P = {
   hero2: "/images/careers/hero-2.jpg", // Sheraton / landmark architecture
   hero3: "/images/careers/hero-3.jpg", // G2 / major building project
   hero4: "/images/careers/hero-4.jpg", // Civil engineering / infrastructure
-  banner:
-    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1600&q=85",
-  cultureTopLeft:
-    "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80",
-  cultureRight:
-    "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80",
-  cultureBottom:
-    "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1200&q=80",
+  banner: "/images/careers/banner.jpg",
+  cultureTopLeft: "/images/careers/culture-top-left.jpg",
+  cultureRight: "/images/careers/culture-right.jpg",
+  cultureBottom: "/images/careers/culture-bottom.jpg",
   roster: "/images/careers/roster.jpg", // Construction/corporate project backdrop
 } as const;
 

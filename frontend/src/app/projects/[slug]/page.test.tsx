@@ -7,11 +7,13 @@ import { ApiQueryError } from "@/lib/api/query";
 
 const mocks = vi.hoisted(() => ({
   getProject: vi.fn(),
+  getProjects: vi.fn(),
   notFound: vi.fn(),
 }));
 
 vi.mock("@/lib/api/projects", () => ({
   getProject: mocks.getProject,
+  getProjects: mocks.getProjects,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -36,7 +38,9 @@ vi.mock("next/image", () => ({
   ),
 }));
 
-import ProjectPage, { generateMetadata } from "./page";
+import ProjectPage, { generateMetadata, ProjectDetailLoading } from "./page";
+import { ProjectDetailContent } from "./ProjectDetailContent";
+import ProjectNotFound from "./not-found";
 
 const cover: ProjectImage = {
   image: "https://api.example.test/media/projects/cover.jpg",
@@ -76,15 +80,17 @@ function pageProps(slug = "highway-project") {
   return { params: Promise.resolve({ slug }) };
 }
 
-async function renderPage(value: ProjectDetail = project) {
+async function renderDetail(value: ProjectDetail = project) {
   mocks.getProject.mockResolvedValue(value);
-  const element = await ProjectPage(pageProps(value.slug));
+  mocks.getProjects.mockResolvedValue({ results: [], count: 0, next: null, previous: null });
+  const element = await ProjectDetailContent(pageProps(value.slug));
   return renderToStaticMarkup(element);
 }
 
 describe("project detail route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.getProjects.mockResolvedValue({ results: [], count: 0, next: null, previous: null });
     mocks.notFound.mockImplementation(() => {
       throw new Error("NEXT_NOT_FOUND");
     });
@@ -94,8 +100,8 @@ describe("project detail route", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders verified project fields and ordered project images", async () => {
-    const markup = await renderPage();
+  it("renders verified project fields and ordered project images for a valid slug", async () => {
+    const markup = await renderDetail();
 
     expect(markup).toContain("<h1");
     expect(markup).toContain("Highway project");
@@ -107,18 +113,14 @@ describe("project detail route", () => {
     expect(markup).toContain("42.50%");
     expect(markup).toContain("Main project photograph.");
     expect(markup).toContain("Bridge work in progress.");
-    expect(markup).toContain(
-      'data-image-alt="Road construction site from above"',
-    );
+    expect(markup).toContain('data-image-alt="Road construction site from above"');
     expect(markup).toContain('data-image-src="https://api.example.test/media/projects/bridge.jpg"');
-    expect(markup.indexOf("cover.jpg")).toBeLessThan(
-      markup.indexOf("bridge.jpg"),
-    );
+    expect(markup.indexOf("cover.jpg")).toBeLessThan(markup.indexOf("bridge.jpg"));
     expect(mocks.getProject).toHaveBeenCalledWith("highway-project");
   });
 
   it("omits nullable and blank optional fields", async () => {
-    const markup = await renderPage({
+    const markup = await renderDetail({
       ...project,
       summary: "",
       category: { name: "", slug: "" },
@@ -160,11 +162,12 @@ describe("project detail route", () => {
     });
   });
 
-  it("maps a genuine backend 404 to notFound", async () => {
+  it("maps a genuine backend 404 to notFound (missing project)", async () => {
     mocks.getProject.mockRejectedValue(new ApiError("http", 404));
 
-    await expect(ProjectPage(pageProps())).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(ProjectDetailContent(pageProps("missing-project"))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(mocks.notFound).toHaveBeenCalledTimes(1);
+    expect(mocks.getProject).toHaveBeenCalledWith("missing-project");
   });
 
   it.each([
@@ -175,16 +178,42 @@ describe("project detail route", () => {
   ])("does not turn a %s into notFound", async (_label, error) => {
     mocks.getProject.mockRejectedValue(error);
 
-    await expect(ProjectPage(pageProps())).rejects.toBe(error);
+    await expect(ProjectDetailContent(pageProps())).rejects.toBe(error);
     expect(mocks.notFound).not.toHaveBeenCalled();
   });
 
   it("maps a reader-rejected invalid slug to notFound", async () => {
-    mocks.getProject.mockRejectedValue(
-      new ApiQueryError("slug", "must not be blank"),
-    );
+    mocks.getProject.mockRejectedValue(new ApiQueryError("slug", "must not be blank"));
 
-    await expect(ProjectPage(pageProps(" "))).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(ProjectDetailContent(pageProps(" "))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(mocks.notFound).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders the not-found UI with a View All Projects link", () => {
+    const markup = renderToStaticMarkup(ProjectNotFound());
+
+    expect(markup).toContain("Project Not Found");
+    expect(markup).toContain("View All Projects");
+    expect(markup).toContain('href="/projects"');
+    expect(markup).toContain("couldn&#x27;t find that project");
+  });
+
+  it("renders the loading fallback with project-detail skeleton", () => {
+    const markup = renderToStaticMarkup(ProjectDetailLoading());
+
+    expect(markup).toContain("Project Details");
+    expect(markup).toContain("Back to Projects");
+    expect(markup).toContain("animate-pulse");
+    expect(markup).toContain('href="/projects"');
+  });
+
+  it("keeps the page as a Suspense-wrapped entry that defers params to content", () => {
+    const markup = renderToStaticMarkup(ProjectPage(pageProps()));
+
+    // The page renders a Suspense boundary; before the async content resolves,
+    // the loading fallback should be shown.
+    expect(markup).toContain("Project Details");
+    expect(markup).toContain("Back to Projects");
+    expect(markup).toContain("animate-pulse");
   });
 });

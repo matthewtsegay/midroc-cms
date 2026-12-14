@@ -1,14 +1,21 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ContentPageDetail } from "@/lib/api/types";
+
+import type { ContentPageDetail, CoreValue, PaginatedResponse } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/errors";
 
 const mocks = vi.hoisted(() => ({
   getContentPage: vi.fn(),
+  getOptionalContentPage: vi.fn(),
+  getCoreValues: vi.fn(),
   notFound: vi.fn(),
 }));
 
-vi.mock("@/lib/api/pages", () => ({ getContentPage: mocks.getContentPage }));
+vi.mock("@/lib/api/pages", () => ({
+  getContentPage: mocks.getContentPage,
+  getOptionalContentPage: mocks.getOptionalContentPage,
+}));
+vi.mock("@/lib/api/company", () => ({ getCoreValues: mocks.getCoreValues }));
 vi.mock("next/navigation", () => ({ notFound: mocks.notFound }));
 vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <span data-image-src={src} data-image-alt={alt} />,
@@ -27,6 +34,16 @@ const pageFixture: ContentPageDetail = {
   sections: [],
 };
 
+const coreValues: PaginatedResponse<CoreValue> = {
+  count: 2,
+  next: null,
+  previous: null,
+  results: [
+    { title: "Integrity", slug: "integrity", description: "Do the right thing.", icon: "shield", display_order: 2 },
+    { title: "Quality", slug: "quality", description: "Build to last.", icon: "star", display_order: 1 },
+  ],
+};
+
 function pageProps(slug = "our-story") {
   return { params: Promise.resolve({ slug }) };
 }
@@ -37,36 +54,54 @@ describe("CMS page detail route", () => {
     mocks.notFound.mockImplementation(() => { throw new Error("NEXT_NOT_FOUND"); });
   });
 
-  it("renders official About Us preset content", async () => {
+  it("renders About Us from the real CMS page (no preset fallback)", async () => {
+    mocks.getContentPage.mockResolvedValue({ ...pageFixture, slug: "about-us", title: "About Us", introduction: "Real about intro." });
     const markup = renderToStaticMarkup(await CmsPage(pageProps("about-us")));
+
+    expect(mocks.getContentPage).toHaveBeenCalledWith("about-us");
     expect(markup).toContain("About Us");
-    expect(markup).toContain("About the Organization");
-    expect(markup).toContain("Midroc Construction Ethiopia PLC");
-    expect(markup).toContain("Midroc Investment Group");
-    expect(markup).toContain("28+ years");
-    expect(markup).toContain("October 22, 1993");
-    expect(markup).toContain("830,790,000+ ETB");
-    expect(markup).toContain("Sheraton Addis Hotel");
-    expect(markup).toContain("Amudi Plaza");
-    expect(markup).toContain("Nani Building");
+    expect(markup).toContain("Real about intro.");
+    expect(markup).not.toContain("Midroc Investment Group is a leading African investment group");
   });
 
-  it("renders all 8 official core values", async () => {
+  it("renders Core Values from the CoreValue API (real data)", async () => {
+    mocks.getOptionalContentPage.mockResolvedValue({
+      ...pageFixture,
+      slug: "our-core-values",
+      title: "Our Core Values",
+      introduction: "Values intro from CMS.",
+      sections: [],
+    });
+    mocks.getCoreValues.mockResolvedValue(coreValues);
+
     const markup = renderToStaticMarkup(await CmsPage(pageProps("core-values")));
-    const values = ["Quality","Cost-Effectiveness","Efficiency","Integrity","Transparency and Accountability","Teamwork","Environmental Care and Safety","Social Service"];
-    for (const v of values) expect(markup).toContain(v);
-    for (const n of ["01","02","03","04","05","06","07","08"]) expect(markup).toContain(n);
+
+    expect(mocks.getCoreValues).toHaveBeenCalled();
+    expect(markup).toContain("Our Core Values");
+    expect(markup).toContain("Quality");
+    expect(markup).toContain("Integrity");
+    expect(markup.indexOf("Quality")).toBeLessThan(markup.indexOf("Integrity"));
+    expect(markup).not.toContain("Cost-Effectiveness");
+    expect(markup).not.toContain("Social Service");
   });
 
-  it("renders exact Vision & Mission statements and delivery pillars", async () => {
+  it("shows an empty state when no core values are published (no mock content)", async () => {
+    mocks.getOptionalContentPage.mockResolvedValue(null);
+    mocks.getCoreValues.mockResolvedValue({ count: 0, next: null, previous: null, results: [] });
+
+    const markup = renderToStaticMarkup(await CmsPage(pageProps("core-values")));
+    expect(markup).toContain("No core values have been published yet.");
+    expect(markup).not.toContain("Cost-Effectiveness");
+  });
+
+  it("renders Vision & Mission by resolving to the real CMS slug", async () => {
+    mocks.getContentPage.mockResolvedValue({ ...pageFixture, slug: "our-vision-and-mission", title: "Our Vision and Mission", introduction: "Real mission intro." });
     const markup = renderToStaticMarkup(await CmsPage(pageProps("vision-mission")));
-    expect(markup).toContain("Our Mission");
-    expect(markup).toContain("Our Vision");
-    expect(markup).toContain("To provide high-quality construction services in roads, bridges, dams, large buildings, and stadiums, while producing and supplying concrete and asphalt products that meet the highest standards of safety, durability, and client satisfaction.");
-    expect(markup).toContain("To be Ethiopia&#x27;s most trusted and leading construction company, recognized for engineering excellence, reliable delivery, and meaningful contribution to national infrastructure and economic development.");
-    expect(markup).toContain("Roads, Bridges &amp; Dams");
-    expect(markup).toContain("Large Buildings &amp; Stadiums");
-    expect(markup).toContain("Concrete &amp; Asphalt Production Supplies");
+
+    expect(mocks.getContentPage).toHaveBeenCalledWith("our-vision-and-mission");
+    expect(markup).toContain("Our Vision and Mission");
+    expect(markup).toContain("Real mission intro.");
+    expect(markup).not.toContain("most trusted and leading construction company, recognized for engineering excellence");
   });
 
   it("falls back to CMS for non-preset slugs", async () => {
@@ -74,7 +109,6 @@ describe("CMS page detail route", () => {
     const markup = renderToStaticMarkup(await CmsPage(pageProps("our-story")));
     expect(mocks.getContentPage).toHaveBeenCalledWith("our-story");
     expect(markup).toContain("Our story");
-    expect(markup).toContain("A real page introduction.");
   });
 
   it("maps missing CMS page to notFound for non-preset slugs", async () => {

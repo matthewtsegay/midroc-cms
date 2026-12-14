@@ -13,6 +13,7 @@ import {
 } from "./query";
 import type {
   Award,
+  CoreValue,
   PaginatedResponse,
   SisterCompanyDetail,
   SisterCompanyList,
@@ -25,6 +26,16 @@ const AWARD_LIST_QUERY: QuerySchema = {
 };
 
 const SISTER_COMPANY_LIST_QUERY: QuerySchema = paginationSchema;
+
+const CORE_VALUE_LIST_QUERY: QuerySchema = paginationSchema;
+
+/** Request-scoped reader for active core values. */
+export const getCoreValues = cache(
+  async (params: SearchParams = {}): Promise<PaginatedResponse<CoreValue>> =>
+    apiGet<PaginatedResponse<CoreValue>>(
+      `/v1/core-values/${serializeAllowedQuery(params, CORE_VALUE_LIST_QUERY)}`,
+    ),
+);
 
 /** Request-scoped reader for published awards. */
 export const getAwards = cache(

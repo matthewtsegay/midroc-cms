@@ -66,6 +66,19 @@ export function oneOf(
   return value;
 }
 
+export function oneOfCaseInsensitive(
+  parameter: string,
+  value: string,
+  allowed: readonly string[],
+): string {
+  const normalizedValue = value.trim().toLowerCase();
+  const match = allowed.find((a) => a.toLowerCase() === normalizedValue);
+  if (!match) {
+    throw new ApiQueryError(parameter, `must be one of ${allowed.join(", ")}`);
+  }
+  return match;
+}
+
 export function optionalOneOf(
   parameter: string,
   value: string,
